@@ -813,6 +813,50 @@ export default function Dashboard() {
                           </div>
                         )}
 
+                        {portal.planLimits?.circadianLibrary?.enabled && (
+                          <div className="bg-white rounded-2xl shadow-sm border border-indigo-200 p-5 md:p-6 space-y-3">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <h3 className="text-base font-bold text-gray-900">
+                                {t('clientPortal.circadianCardTitle')}
+                              </h3>
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                {portal.planLimits.circadianLibrary.streakDays > 0 && (
+                                  <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
+                                    {t('clientPortal.circadianStreakBadge', {
+                                      days: portal.planLimits.circadianLibrary.streakDays,
+                                    })}
+                                  </span>
+                                )}
+                                <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-800 border border-indigo-200">
+                                  {t('clientPortal.circadianCardBadge', {
+                                    lessons: portal.planLimits.circadianLibrary.completedLessonsCount,
+                                    totalLessons: portal.planLimits.circadianLibrary.totalLessonsCount,
+                                    today: portal.planLimits.circadianLibrary.todayCompletedCount,
+                                    totalToday: portal.planLimits.circadianLibrary.todayTotalCount,
+                                  })}
+                                </span>
+                              </div>
+                            </div>
+                            <p className="text-xs text-gray-600">
+                              {t('clientPortal.circadianCardDesc')}
+                            </p>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+                              <Link
+                                href="/dashboard/circadian"
+                                className="inline-flex items-center justify-center px-3 py-2.5 bg-[#005B8C] hover:bg-[#004a73] text-white rounded-xl text-xs font-semibold transition"
+                              >
+                                {t('clientPortal.circadianOpenBtn')}
+                              </Link>
+                              <Link
+                                href="/dashboard/circadian?tab=mod5"
+                                className="inline-flex items-center justify-center px-3 py-2.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 rounded-xl text-xs font-semibold transition"
+                              >
+                                {t('clientPortal.circadianChecklistBtn')}
+                              </Link>
+                            </div>
+                          </div>
+                        )}
+
                         {portal.assignedCoach && (
                           <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-5 md:p-6">
                             <p className="text-xs font-bold uppercase tracking-wider text-gray-400 mb-3">

@@ -112,6 +112,7 @@ export const en = {
     rss: 'RSS',
     spanishSupport: 'Spanish Support',
     englishSupport: 'English Support',
+    smsWhatsappSupport: 'SMS or WhatsApp messages only',
     backToLanding: 'Back to main website',
   },
   admin: {
@@ -298,6 +299,7 @@ export const es: typeof en = {
     rss: 'RSS',
     spanishSupport: 'Asistencia en español',
     englishSupport: 'Asistencia en inglés',
+    smsWhatsappSupport: 'Solo mensajes SMS o WhatsApp',
     backToLanding: 'Volver a la web principal',
   },
   admin: {
@@ -484,6 +486,7 @@ export const fr: typeof en = {
     rss: 'RSS',
     spanishSupport: 'Assistance en espagnol',
     englishSupport: 'Assistance en anglais',
+    smsWhatsappSupport: 'Messages SMS ou WhatsApp uniquement',
     backToLanding: 'Retour au site principal',
   },
   admin: {
@@ -670,6 +673,7 @@ export const it: typeof en = {
     rss: 'RSS',
     spanishSupport: 'Supporto in spagnolo',
     englishSupport: 'Supporto in inglese',
+    smsWhatsappSupport: 'Solo messaggi SMS o WhatsApp',
     backToLanding: 'Torna al sito principale',
   },
   admin: {
@@ -856,6 +860,7 @@ export const pt: typeof en = {
     rss: 'RSS',
     spanishSupport: 'Suporte em espanhol',
     englishSupport: 'Suporte em inglês',
+    smsWhatsappSupport: 'Apenas mensagens SMS ou WhatsApp',
     backToLanding: 'Voltar ao site principal',
   },
   admin: {
@@ -1042,6 +1047,7 @@ export const de: typeof en = {
     rss: 'RSS',
     spanishSupport: 'Support auf Spanisch',
     englishSupport: 'Support auf Englisch',
+    smsWhatsappSupport: 'Nur SMS- oder WhatsApp-Nachrichten',
     backToLanding: 'Zurück zur Hauptwebsite',
   },
   admin: {

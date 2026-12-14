@@ -13,6 +13,13 @@ import {
   resolveEffectiveClientEntitlements,
 } from '@/app/lib/plans';
 import {
+  CIRCADIAN_CHECKLIST_ITEM_IDS,
+  CIRCADIAN_LESSON_IDS,
+  computeCircadianProgressSummary,
+  getLocalDateKey,
+  type StoredCircadianProgress,
+} from '@/app/lib/circadian-library';
+import {
   resolveClientTimezone,
   resolveCoachTimezone,
 } from '@/app/lib/timezone';
@@ -192,6 +199,14 @@ async function getHandler(request: NextRequest) {
       entitlements.scannerMonthlyLimit - usedThisMonth
     );
 
+    const todayDateKey = getLocalDateKey(clientTimezone);
+    const circadianSummary = entitlements.circadianLibraryEnabled
+      ? computeCircadianProgressSummary(
+          account.circadianProgress as StoredCircadianProgress | undefined,
+          todayDateKey
+        )
+      : null;
+
     const res = NextResponse.json({
       success: true,
       data: {
@@ -223,6 +238,17 @@ async function getHandler(request: NextRequest) {
                 usedThisMonth,
                 remainingThisMonth,
                 monthKey: currentMonthKey,
+              },
+              circadianLibrary: {
+                enabled: entitlements.circadianLibraryEnabled,
+                completedLessonsCount: circadianSummary?.completedLessonsCount ?? 0,
+                totalLessonsCount: CIRCADIAN_LESSON_IDS.length,
+                todayDateKey,
+                todayCompletedCount: circadianSummary?.todayCompletedCount ?? 0,
+                todayTotalCount: CIRCADIAN_CHECKLIST_ITEM_IDS.length,
+                todayPct: circadianSummary?.todayPct ?? 0,
+                streakDays: circadianSummary?.streakDays ?? 0,
+                weeklyAdherencePct: circadianSummary?.weeklyAdherencePct ?? 0,
               },
             }
           : null,

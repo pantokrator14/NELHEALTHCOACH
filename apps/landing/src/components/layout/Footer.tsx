@@ -100,7 +100,7 @@ const Footer: React.FC = () => {
                 </a>
               </p>
               <p>+1 (442) 342-5050 · {t('landing.footer.spanishSupport')}</p>
-              <p>+1 (760) 980-5880 · {t('landing.footer.englishSupport')}</p>
+              <p>+1 (760) 879 2821 · {t('landing.footer.smsWhatsappSupport')}</p>
               <p className="text-xs text-gray-500 pt-1">
                 33450 Shifting Sands Trail, Cathedral City, CA 92234 (USA)
               </p>

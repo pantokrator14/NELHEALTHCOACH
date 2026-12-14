@@ -95,7 +95,7 @@ const Footer: React.FC<Props> = ({ lang: propLang }) => {
             <address className="not-italic text-gray-400">
               <p className="mb-2">contact@nelhealthcoach.com</p>
               <p className="mb-2">+1 (442) 342-5050 - {t('footer.spanishSupport')}</p>
-              <p className="mb-2">+1 (760) 980-5880 - {t('footer.englishSupport')}</p>
+              <p className="mb-2">+1 (760) 879 2821 - {t('footer.smsWhatsappSupport')}</p>
               <p>33450 shifting Sands Trail, cathedral city, CA, 92234 (USA)</p>
             </address>
           </div>
