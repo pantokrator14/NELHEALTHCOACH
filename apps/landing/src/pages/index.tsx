@@ -15,10 +15,21 @@ const schemaData = {
   '@context': 'https://schema.org',
   '@graph': [
     {
+      '@type': 'WebSite',
+      '@id': 'https://www.nelhealthcoach.com/#website',
+      name: 'NELHEALTHCOACH',
+      alternateName: ['NelHealthCoach', 'Nel Health Coach', 'nelhealthcoach.com'],
+      url: 'https://www.nelhealthcoach.com/',
+      inLanguage: 'es',
+      publisher: {
+        '@id': 'https://www.nelhealthcoach.com/#metodo',
+      },
+    },
+    {
       '@type': ['Organization', 'Brand'],
       '@id': 'https://www.nelhealthcoach.com/#metodo',
       name: 'NelHealthCoach',
-      legalName: 'NelHealthCoach',
+      legalName: 'NELHEALTHCOACH LLC',
       alternateName: [
         'NELHEALTHCOACH',
         'Nel Health Coach',
@@ -31,7 +42,15 @@ const schemaData = {
       sameAs: [
         'https://www.instagram.com/nelhealthcoach',
         'https://www.tiktok.com/@nelhealthcoachoficial',
+        'https://facebook.com/NELHEALTHCOACH',
       ],
+      contactPoint: {
+        '@type': 'ContactPoint',
+        telephone: '+1-760-879-2821',
+        email: 'support@nelhealthcoach.com',
+        contactType: 'customer support',
+        availableLanguage: ['Spanish', 'English'],
+      },
       founder: {
         '@id': 'https://www.nelhealthcoach.com/#sobre-mi',
       },
@@ -46,6 +65,7 @@ const schemaData = {
       },
       sameAs: [
         'https://www.instagram.com/nelhealthcoach',
+        'https://www.tiktok.com/@nelhealthcoachoficial',
       ],
       knowsAbout: [
         'Alimentación ancestral y evolutiva',

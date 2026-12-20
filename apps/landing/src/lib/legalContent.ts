@@ -31,7 +31,7 @@ const es: Record<LegalPageKey, LegalDocument> = {
         title: '1. Responsable del tratamiento',
         paragraphs: [
           'NELHEALTHCOACH LLC (en adelante, "NELHEALTHCOACH", "nosotros" o "la Plataforma"), con domicilio en 33450 Shifting Sands Trail, Cathedral City, CA 92234, Estados Unidos, es la responsable del tratamiento de los datos personales recogidos a través del sitio web https://nelhealthcoach.com y de los servicios asociados.',
-          'Para cualquier cuestión relativa a esta Política de Privacidad o al tratamiento de tus datos, puedes contactarnos en contact@nelhealthcoach.com o llamando al +1 (442) 342-5050 (español) o +1 (760) 980-5880 (inglés).'
+          'Para cualquier cuestión relativa a esta Política de Privacidad o al tratamiento de tus datos, puedes contactarnos en contact@nelhealthcoach.com o por SMS/WhatsApp al +1 (760) 879 2821.'
         ]
       },
       {
@@ -165,7 +165,7 @@ const es: Record<LegalPageKey, LegalDocument> = {
       {
         title: '15. Contacto',
         paragraphs: [
-          'Si tienes preguntas sobre esta Política de Privacidad o deseas ejercer tus derechos, contáctanos en contact@nelhealthcoach.com, llamando al +1 (442) 342-5050 o +1 (760) 980-5880, o escribiendo a NELHEALTHCOACH LLC, 33450 Shifting Sands Trail, Cathedral City, CA 92234, Estados Unidos.'
+          'Si tienes preguntas sobre esta Política de Privacidad o deseas ejercer tus derechos, contáctanos en contact@nelhealthcoach.com, por SMS/WhatsApp al +1 (760) 879 2821, o escribiendo a NELHEALTHCOACH LLC, 33450 Shifting Sands Trail, Cathedral City, CA 92234, Estados Unidos.'
         ]
       }
     ]
@@ -291,7 +291,7 @@ const es: Record<LegalPageKey, LegalDocument> = {
         title: '1. Titular del sitio web',
         paragraphs: [
           'En cumplimiento de la legislación aplicable, se informa de que el sitio web https://nelhealthcoach.com es titularidad de NELHEALTHCOACH LLC, sociedad constituida en el Estado de California, Estados Unidos, con domicilio en 33450 Shifting Sands Trail, Cathedral City, CA 92234.',
-          'Datos de contacto: contact@nelhealthcoach.com · +1 (442) 342-5050 · +1 (760) 980-5880.'
+          'Datos de contacto: contact@nelhealthcoach.com · +1 (760) 879 2821 (SMS/WhatsApp).'
         ]
       },
       {
@@ -420,7 +420,7 @@ const en: Record<LegalPageKey, LegalDocument> = {
         title: '1. Data Controller',
         paragraphs: [
           'NELHEALTHCOACH LLC ("NELHEALTHCOACH", "we" or "the Platform"), with registered address at 33450 Shifting Sands Trail, Cathedral City, CA 92234, United States, is the controller of the personal data collected through the website https://nelhealthcoach.com and its associated services.',
-          'For any question regarding this Privacy Policy or the processing of your data, you can contact us at contact@nelhealthcoach.com or call +1 (442) 342-5050 (Spanish) or +1 (760) 980-5880 (English).'
+          'For any question regarding this Privacy Policy or the processing of your data, you can contact us at contact@nelhealthcoach.com or via SMS/WhatsApp at +1 (760) 879 2821.'
         ]
       },
       {
@@ -547,7 +547,7 @@ const en: Record<LegalPageKey, LegalDocument> = {
       {
         title: '15. Contact',
         paragraphs: [
-          'If you have questions about this Privacy Policy or wish to exercise your rights, contact us at contact@nelhealthcoach.com, call +1 (442) 342-5050 or +1 (760) 980-5880, or write to NELHEALTHCOACH LLC, 33450 Shifting Sands Trail, Cathedral City, CA 92234, United States.'
+          'If you have questions about this Privacy Policy or wish to exercise your rights, contact us at contact@nelhealthcoach.com, via SMS/WhatsApp at +1 (760) 879 2821, or write to NELHEALTHCOACH LLC, 33450 Shifting Sands Trail, Cathedral City, CA 92234, United States.'
         ]
       }
     ]
@@ -669,7 +669,7 @@ const en: Record<LegalPageKey, LegalDocument> = {
         title: '1. Website Owner',
         paragraphs: [
           'In compliance with applicable law, the website https://nelhealthcoach.com is owned by NELHEALTHCOACH LLC, a company incorporated in the State of California, United States, with registered address at 33450 Shifting Sands Trail, Cathedral City, CA 92234.',
-          'Contact details: contact@nelhealthcoach.com · +1 (442) 342-5050 · +1 (760) 980-5880.'
+          'Contact details: contact@nelhealthcoach.com · +1 (760) 879 2821 (SMS/WhatsApp).'
         ]
       },
       {
@@ -789,7 +789,7 @@ const fr: Record<LegalPageKey, LegalDocument> = {
         title: '1. Responsable du traitement',
         paragraphs: [
           'NELHEALTHCOACH LLC (ci-après « NELHEALTHCOACH », « nous » ou « la Plateforme »), dont le siège est situé au 33450 Shifting Sands Trail, Cathedral City, CA 92234, États-Unis, est le responsable du traitement des données personnelles collectées via le site web https://nelhealthcoach.com et ses services associés.',
-          'Pour toute question relative à cette Politique de Confidentialité ou au traitement de vos données, vous pouvez nous contacter à contact@nelhealthcoach.com ou par téléphone au +1 (442) 342-5050 (espagnol) ou +1 (760) 980-5880 (anglais).'
+          'Pour toute question relative à cette Politique de Confidentialité ou au traitement de vos données, vous pouvez nous contacter à contact@nelhealthcoach.com ou par SMS/WhatsApp au +1 (760) 879 2821.'
         ]
       },
       {
@@ -916,7 +916,7 @@ const fr: Record<LegalPageKey, LegalDocument> = {
       {
         title: '15. Contact',
         paragraphs: [
-          'Si vous avez des questions sur cette Politique de Confidentialité ou souhaitez exercer vos droits, contactez-nous à contact@nelhealthcoach.com, par téléphone au +1 (442) 342-5050 ou +1 (760) 980-5880, ou par courrier à NELHEALTHCOACH LLC, 33450 Shifting Sands Trail, Cathedral City, CA 92234, États-Unis.'
+          'Si vous avez des questions sur cette Politique de Confidentialité ou souhaitez exercer vos droits, contactez-nous à contact@nelhealthcoach.com, par SMS/WhatsApp au +1 (760) 879 2821, ou par courrier à NELHEALTHCOACH LLC, 33450 Shifting Sands Trail, Cathedral City, CA 92234, États-Unis.'
         ]
       }
     ]
@@ -1038,7 +1038,7 @@ const fr: Record<LegalPageKey, LegalDocument> = {
         title: '1. Titulaire du site web',
         paragraphs: [
           'Conformément à la législation applicable, le site web https://nelhealthcoach.com est la propriété de NELHEALTHCOACH LLC, société constituée dans l\'État de Californie, États-Unis, dont le siège est situé au 33450 Shifting Sands Trail, Cathedral City, CA 92234.',
-          'Coordonnées : contact@nelhealthcoach.com · +1 (442) 342-5050 · +1 (760) 980-5880.'
+          'Coordonnées : contact@nelhealthcoach.com · +1 (760) 879 2821 (SMS/WhatsApp).'
         ]
       },
       {
@@ -1121,7 +1121,7 @@ const it: Record<LegalPageKey, LegalDocument> = {
         title: '1. Titolare del trattamento',
         paragraphs: [
           'NELHEALTHCOACH LLC (di seguito "NELHEALTHCOACH", "noi" o "la Piattaforma"), con sede legale in 33450 Shifting Sands Trail, Cathedral City, CA 92234, Stati Uniti, è il titolare del trattamento dei dati personali raccolti tramite il sito web https://nelhealthcoach.com e i relativi servizi.',
-          'Per qualsiasi domanda relativa alla presente Informativa sulla Privacy o al trattamento dei tuoi dati, puoi contattarci a contact@nelhealthcoach.com o telefonando al +1 (442) 342-5050 (spagnolo) o +1 (760) 980-5880 (inglese).'
+          'Per qualsiasi domanda relativa alla presente Informativa sulla Privacy o al trattamento dei tuoi dati, puoi contattarci a contact@nelhealthcoach.com o tramite SMS/WhatsApp al +1 (760) 879 2821.'
         ]
       },
       {
@@ -1248,7 +1248,7 @@ const it: Record<LegalPageKey, LegalDocument> = {
       {
         title: '15. Contatto',
         paragraphs: [
-          'Se hai domande sulla presente Informativa sulla Privacy o desideri esercitare i tuoi diritti, contattaci a contact@nelhealthcoach.com, al +1 (442) 342-5050 o +1 (760) 980-5880, o scrivendo a NELHEALTHCOACH LLC, 33450 Shifting Sands Trail, Cathedral City, CA 92234, Stati Uniti.'
+          'Se hai domande sulla presente Informativa sulla Privacy o desideri esercitare i tuoi diritti, contattaci a contact@nelhealthcoach.com, tramite SMS/WhatsApp al +1 (760) 879 2821, o scrivendo a NELHEALTHCOACH LLC, 33450 Shifting Sands Trail, Cathedral City, CA 92234, Stati Uniti.'
         ]
       }
     ]
@@ -1370,7 +1370,7 @@ const it: Record<LegalPageKey, LegalDocument> = {
         title: '1. Titolare del sito web',
         paragraphs: [
           'In conformità alla legislazione applicabile, il sito web https://nelhealthcoach.com è di proprietà di NELHEALTHCOACH LLC, società costituita nello Stato della California, Stati Uniti, con sede legale in 33450 Shifting Sands Trail, Cathedral City, CA 92234.',
-          'Recapiti: contact@nelhealthcoach.com · +1 (442) 342-5050 · +1 (760) 980-5880.'
+          'Recapiti: contact@nelhealthcoach.com · +1 (760) 879 2821 (SMS/WhatsApp).'
         ]
       },
       {
@@ -1453,7 +1453,7 @@ const pt: Record<LegalPageKey, LegalDocument> = {
         title: '1. Responsável pelo tratamento',
         paragraphs: [
           'A NELHEALTHCOACH LLC (doravante "NELHEALTHCOACH", "nós" ou "a Plataforma"), com sede em 33450 Shifting Sands Trail, Cathedral City, CA 92234, Estados Unidos, é a responsável pelo tratamento dos dados pessoais recolhidos através do site https://nelhealthcoach.com e dos serviços associados.',
-          'Para qualquer questão relativa a esta Política de Privacidade ou ao tratamento dos seus dados, pode contactar-nos em contact@nelhealthcoach.com ou pelos telefones +1 (442) 342-5050 (espanhol) ou +1 (760) 980-5880 (inglês).'
+          'Para qualquer questão relativa a esta Política de Privacidade ou ao tratamento dos seus dados, pode contactar-nos em contact@nelhealthcoach.com ou por SMS/WhatsApp no +1 (760) 879 2821.'
         ]
       },
       {
@@ -1580,7 +1580,7 @@ const pt: Record<LegalPageKey, LegalDocument> = {
       {
         title: '15. Contacto',
         paragraphs: [
-          'Se tiver perguntas sobre esta Política de Privacidade ou desejar exercer os seus direitos, contacte-nos em contact@nelhealthcoach.com, pelos telefones +1 (442) 342-5050 ou +1 (760) 980-5880, ou escrevendo para NELHEALTHCOACH LLC, 33450 Shifting Sands Trail, Cathedral City, CA 92234, Estados Unidos.'
+          'Se tiver perguntas sobre esta Política de Privacidade ou desejar exercer os seus direitos, contacte-nos em contact@nelhealthcoach.com, por SMS/WhatsApp no +1 (760) 879 2821, ou escrevendo para NELHEALTHCOACH LLC, 33450 Shifting Sands Trail, Cathedral City, CA 92234, Estados Unidos.'
         ]
       }
     ]
@@ -1702,7 +1702,7 @@ const pt: Record<LegalPageKey, LegalDocument> = {
         title: '1. Titular do site',
         paragraphs: [
           'Em conformidade com a legislação aplicável, o site https://nelhealthcoach.com é propriedade da NELHEALTHCOACH LLC, sociedade constituída no Estado da Califórnia, Estados Unidos, com sede em 33450 Shifting Sands Trail, Cathedral City, CA 92234.',
-          'Dados de contacto: contact@nelhealthcoach.com · +1 (442) 342-5050 · +1 (760) 980-5880.'
+          'Dados de contacto: contact@nelhealthcoach.com · +1 (760) 879 2821 (SMS/WhatsApp).'
         ]
       },
       {
@@ -1785,7 +1785,7 @@ const de: Record<LegalPageKey, LegalDocument> = {
         title: '1. Verantwortliche Stelle',
         paragraphs: [
           'NELHEALTHCOACH LLC (im Folgenden "NELHEALTHCOACH", "wir" oder "die Plattform"), mit Sitz in 33450 Shifting Sands Trail, Cathedral City, CA 92234, USA, ist die verantwortliche Stelle für die Verarbeitung personenbezogener Daten, die über die Website https://nelhealthcoach.com und die damit verbundenen Dienste erhoben werden.',
-          'Bei Fragen zu dieser Datenschutzerklärung oder zur Verarbeitung Ihrer Daten können Sie uns unter contact@nelhealthcoach.com oder telefonisch unter +1 (442) 342-5050 (Spanisch) oder +1 (760) 980-5880 (Englisch) kontaktieren.'
+          'Bei Fragen zu dieser Datenschutzerklärung oder zur Verarbeitung Ihrer Daten können Sie uns unter contact@nelhealthcoach.com oder per SMS/WhatsApp unter +1 (760) 879 2821 kontaktieren.'
         ]
       },
       {
@@ -1912,7 +1912,7 @@ const de: Record<LegalPageKey, LegalDocument> = {
       {
         title: '15. Kontakt',
         paragraphs: [
-          'Wenn Sie Fragen zu dieser Datenschutzerklärung haben oder Ihre Rechte ausüben möchten, kontaktieren Sie uns unter contact@nelhealthcoach.com, telefonisch unter +1 (442) 342-5050 oder +1 (760) 980-5880, oder per Post an NELHEALTHCOACH LLC, 33450 Shifting Sands Trail, Cathedral City, CA 92234, USA.'
+          'Wenn Sie Fragen zu dieser Datenschutzerklärung haben oder Ihre Rechte ausüben möchten, kontaktieren Sie uns unter contact@nelhealthcoach.com, per SMS/WhatsApp unter +1 (760) 879 2821, oder per Post an NELHEALTHCOACH LLC, 33450 Shifting Sands Trail, Cathedral City, CA 92234, USA.'
         ]
       }
     ]
@@ -2034,7 +2034,7 @@ const de: Record<LegalPageKey, LegalDocument> = {
         title: '1. Betreiber der Website',
         paragraphs: [
           'Gemäß der geltenden Gesetzgebung wird mitgeteilt, dass die Website https://nelhealthcoach.com von NELHEALTHCOACH LLC betrieben wird, einer Gesellschaft mit Sitz im Bundesstaat Kalifornien, USA, mit eingetragenem Sitz in 33450 Shifting Sands Trail, Cathedral City, CA 92234.',
-          'Kontaktdaten: contact@nelhealthcoach.com · +1 (442) 342-5050 · +1 (760) 980-5880.'
+          'Kontaktdaten: contact@nelhealthcoach.com · +1 (760) 879 2821 (SMS/WhatsApp).'
         ]
       },
       {

@@ -220,7 +220,7 @@ export function generateMonthlyPlanEmailHTML(data: EmailTemplateData): string {
             </div>
             <div style="margin-bottom: 15px; opacity: 0.5; font-size: 11px;">
                 📧 <a href="mailto:${escapeHtmlText(contactEmail)}" style="color: #90CAF9; text-decoration: none;">${escapeHtmlText(contactEmail)}</a>
-                &nbsp;|&nbsp; 📞 +1 (442) 342-5050
+                &nbsp;|&nbsp; SMS/WhatsApp: +1 (760) 879 2821
             </div>
             <div style="opacity: 0.6;">
                 &copy; ${currentYear} NELHEALTHCOACH, LLC. Todos los derechos reservados.
@@ -439,7 +439,7 @@ export function generateSessionInviteHTML(data: SessionEmailData): string {
             </div>
             <div style="margin-bottom: 15px; opacity: 0.5; font-size: 11px;">
                 📧 <a href="mailto:${escapeHtmlText(coachEmail)}" style="color: #90CAF9; text-decoration: none;">${escapeHtmlText(coachEmail)}</a>
-                &nbsp;|&nbsp; 📞 +1 (442) 342-5050
+                &nbsp;|&nbsp; SMS/WhatsApp: +1 (760) 879 2821
             </div>
             <div style="opacity: 0.6; font-size: 12px;">
                 &copy; ${currentYear} NELHEALTHCOACH, LLC. Todos los derechos reservados.
@@ -475,7 +475,7 @@ function renderFooter(currentYear: number, coachEmail: string): string {
             </div>
             <div style="margin-bottom: 15px; opacity: 0.5; font-size: 11px;">
                 📧 <a href="mailto:${safeEmail}" style="color: #90CAF9; text-decoration: none;">${safeEmail}</a>
-                &nbsp;|&nbsp; 📞 +1 (442) 342-5050
+                &nbsp;|&nbsp; SMS/WhatsApp: +1 (760) 879 2821
             </div>
             <div style="opacity: 0.6; font-size: 12px;">
                 &copy; ${currentYear} NELHEALTHCOACH, LLC. Todos los derechos reservados.

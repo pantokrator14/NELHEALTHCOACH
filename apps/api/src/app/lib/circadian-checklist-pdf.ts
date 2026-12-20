@@ -802,7 +802,7 @@ export function generateCircadianChecklistPDF(
 
       doc.font(fontRegular).fontSize(7.2).fillColor('#E2E8F0');
       doc.text(
-        'NELHEALTHCOACH LLC  ·  33450 Shifting Sands Trail, Cathedral City, CA 92234  ·  +1 (442) 342-5050  ·  SMS/WhatsApp: +1 (760) 879 2821  ·  www.nelhealthcoach.com',
+        'NELHEALTHCOACH LLC  ·  33450 Shifting Sands Trail, Cathedral City, CA 92234  ·  SMS/WhatsApp: +1 (760) 879 2821  ·  www.nelhealthcoach.com',
         0,
         footerY + 23,
         { width: PAGE_WIDTH, align: 'center' }

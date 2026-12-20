@@ -27,8 +27,7 @@ const resend = new Resend(process.env.RESEND_API_KEY);
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
 const WEBSITE_URL = process.env.WEBSITE_URL || 'http://localhost:3000';
 const CONTACT_EMAIL = process.env.CONTACT_EMAIL;
-const CONTACT_PHONE_ES = process.env.CONTACT_PHONE_ES;
-const CONTACT_PHONE_EN = process.env.CONTACT_PHONE_EN;
+const CONTACT_PHONE = process.env.CONTACT_PHONE || process.env.CONTACT_PHONE_EN;
 const CONTACT_ADDRESS = process.env.CONTACT_ADDRESS;
 
 // Leer el logo y convertirlo a base64 para incrustarlo
@@ -254,7 +253,7 @@ async function postHandler(request: NextRequest) {
             </div>
             <div class="contact-info">
               📧 <a href="mailto:contact@nelhealthcoach.com">contact@nelhealthcoach.com</a><br>
-              📞 Español: ${CONTACT_PHONE_ES || '+1 (442) 342-5050'} | English: ${CONTACT_PHONE_EN || '+1 (760) 980-5880'}<br>
+              SMS/WhatsApp: ${CONTACT_PHONE || '+1 (760) 879 2821'}<br>
               📍 ${CONTACT_ADDRESS || '33450 Shifting Sands Trail, Cathedral City, CA 92234'}<br>
               🌐 <a href="${WEBSITE_URL}">${WEBSITE_URL}</a>
             </div>

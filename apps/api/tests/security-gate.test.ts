@@ -385,15 +385,19 @@ async function main() {
       !/dangerouslySetInnerHTML/.test(circadianDiagrams),
   );
   check(
-    'footers de landing y blog conservan +1 (442) 342-5050 y actualizan segundo número a +1 (760) 879 2821 (SMS/WhatsApp)',
-    /342-5050/.test(footerComp) &&
+    'footers de landing y blog eliminan +1 (442) 342-5050 y dejan solo +1 (760) 879 2821 (SMS/WhatsApp) con redes sociales',
+    !/342-5050/.test(footerComp) &&
+      !/980-5880/.test(footerComp) &&
       /879 2821/.test(footerComp) &&
       /smsWhatsappSupport/.test(footerComp) &&
-      !/980-5880/.test(footerComp) &&
-      /342-5050/.test(blogFooterComp) &&
+      /instagram\.com\/nelhealthcoach/.test(footerComp) &&
+      /tiktok\.com\/@nelhealthcoachoficial/.test(footerComp) &&
+      !/342-5050/.test(blogFooterComp) &&
+      !/980-5880/.test(blogFooterComp) &&
       /879 2821/.test(blogFooterComp) &&
       /smsWhatsappSupport/.test(blogFooterComp) &&
-      !/980-5880/.test(blogFooterComp),
+      /instagram\.com\/nelhealthcoach/.test(blogFooterComp) &&
+      /tiktok\.com\/@nelhealthcoachoficial/.test(blogFooterComp),
   );
 }
 
