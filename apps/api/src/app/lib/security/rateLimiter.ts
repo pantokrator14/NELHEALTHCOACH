@@ -35,6 +35,9 @@ const PATH_CONFIGS: Readonly<Record<string, Readonly<RateLimitConfig>>> = {
   '/api/free-sessions': { windowSeconds: 60, maxRequests: 60 },
   '/api/plan-quotas': { windowSeconds: 60, maxRequests: 60 },
   '/api/plans': { windowSeconds: 60, maxRequests: 120 },
+  // Biblioteca circadiana (Plan 2 y Plan 3): PDF antes que el prefijo general
+  '/api/circadian/checklist-pdf': { windowSeconds: 60, maxRequests: 15 },
+  '/api/circadian': { windowSeconds: 10, maxRequests: 30 },
   // IMPORTANTE: el orden importa (la primera coincidencia gana), por eso el
   // prefijo más específico de comentarios va ANTES que '/api/blog'.
   '/api/blog/comments': { windowSeconds: 60, maxRequests: 10 },

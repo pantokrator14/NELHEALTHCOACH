@@ -175,7 +175,7 @@ function generateMotivationalEmailHTML(data: {
       </div>
       <div style="margin-bottom: 15px; opacity: 0.5; font-size: 11px;">
         📧 <a href="mailto:contact@nelhealthcoach.com" style="color: #90CAF9; text-decoration: none;">contact@nelhealthcoach.com</a>
-        &nbsp;|&nbsp; 📞 +1 (442) 342-5050
+        &nbsp;|&nbsp; SMS/WhatsApp: +1 (760) 879 2821
       </div>
       <div style="opacity: 0.6;">
         &copy; ${currentYear} NELHEALTHCOACH, LLC. Todos los derechos reservados.

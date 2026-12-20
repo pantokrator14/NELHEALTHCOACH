@@ -20,6 +20,17 @@ export interface INutritionScansUsage {
   lastScanAt: Date | null;
 }
 
+export interface ICircadianDailyLog {
+  dateKey: string;
+  completedItems: string[];
+  updatedAt: Date;
+}
+
+export interface ICircadianProgress {
+  completedLessons: string[];
+  dailyLogs: ICircadianDailyLog[];
+}
+
 export interface IClientAccount extends Document {
   email: string;
   emailHash: string;
@@ -34,6 +45,7 @@ export interface IClientAccount extends Document {
   activePlanId: PlanId | null;
   purchasedPlans: IPurchasedPlan[];
   nutritionScans?: INutritionScansUsage;
+  circadianProgress?: ICircadianProgress;
   healthFormId: string | null;
   lastCompletionEmailPlanCount?: number;
   lastCompletionEmailSentAt?: Date | null;
@@ -69,6 +81,23 @@ const NutritionScansUsageSchema = new Schema<INutritionScansUsage>(
   { _id: false }
 );
 
+const CircadianDailyLogSchema = new Schema<ICircadianDailyLog>(
+  {
+    dateKey: { type: String, required: true },
+    completedItems: { type: [String], default: [] },
+    updatedAt: { type: Date, default: Date.now },
+  },
+  { _id: false }
+);
+
+const CircadianProgressSchema = new Schema<ICircadianProgress>(
+  {
+    completedLessons: { type: [String], default: [] },
+    dailyLogs: { type: [CircadianDailyLogSchema], default: [] },
+  },
+  { _id: false }
+);
+
 const ClientAccountSchema = new Schema<IClientAccount>(
   {
     email: { type: String, required: true },
@@ -91,6 +120,10 @@ const ClientAccountSchema = new Schema<IClientAccount>(
     nutritionScans: {
       type: NutritionScansUsageSchema,
       default: () => ({ monthKey: '', count: 0, lastScanAt: null }),
+    },
+    circadianProgress: {
+      type: CircadianProgressSchema,
+      default: () => ({ completedLessons: [], dailyLogs: [] }),
     },
     healthFormId: { type: String, default: null },
     lastCompletionEmailPlanCount: { type: Number, default: 0 },

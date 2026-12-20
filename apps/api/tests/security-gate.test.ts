@@ -350,6 +350,55 @@ async function main() {
     /db\.collection\('entries'\)/.test(getBlogPostsFn) &&
       !/db\.collection\('blog_posts'\)/.test(getBlogPostsFn),
   );
+
+  // ═══ 12. Biblioteca Avanzada de Biología Circadiana (Plan 2/3) + PDF + Teléfono Footer ═══
+  section('12. Biblioteca de Biología Circadiana (Plan 2/3), PDF AcroForm y teléfono SMS/WhatsApp en footers');
+  const circadianProgressRoute = fs.readFileSync(path.join(API_DIR, 'circadian/progress/route.ts'), 'utf-8');
+  const circadianPdfRoute = fs.readFileSync(path.join(API_DIR, 'circadian/checklist-pdf/route.ts'), 'utf-8');
+  const circadianPage = fs.readFileSync(path.join(dashboardSrcDir, 'pages/dashboard/circadian.tsx'), 'utf-8');
+  const circadianDiagrams = fs.readFileSync(path.join(dashboardSrcDir, 'components/dashboard/CircadianDiagrams.tsx'), 'utf-8');
+  const blogFooterComp = fs.readFileSync(path.resolve(__dirname, '../../blog/src/components/blog/Footer.tsx'), 'utf-8');
+
+  check(
+    'circadian/progress protege GET/PUT con rateLimit, secureRoute, requireClientAuth, Plan 2/3 activo, anti-IDOR y private, no-store',
+    /requireRateLimit/.test(circadianProgressRoute) &&
+      /secureRoute/.test(circadianProgressRoute) &&
+      /requireAnyAuth/.test(circadianProgressRoute) &&
+      /requireClientAuth/.test(circadianProgressRoute) &&
+      /resolveEffectiveClientEntitlements/.test(circadianProgressRoute) &&
+      /circadianLibraryEnabled/.test(circadianProgressRoute) &&
+      /account\.coachId/.test(circadianProgressRoute) &&
+      /private, no-store/.test(circadianProgressRoute),
+  );
+  check(
+    'circadian/checklist-pdf exige rateLimit, auth, Plan 2/3 activo, nosniff y private, no-store',
+    /requireRateLimit/.test(circadianPdfRoute) &&
+      /requireAnyAuth/.test(circadianPdfRoute) &&
+      /resolveEffectiveClientEntitlements/.test(circadianPdfRoute) &&
+      /circadianLibraryEnabled/.test(circadianPdfRoute) &&
+      /nosniff/.test(circadianPdfRoute) &&
+      /private, no-store/.test(circadianPdfRoute),
+  );
+  check(
+    'frontend circadian.tsx y CircadianDiagrams.tsx sin dangerouslySetInnerHTML',
+    !/dangerouslySetInnerHTML/.test(circadianPage) &&
+      !/dangerouslySetInnerHTML/.test(circadianDiagrams),
+  );
+  check(
+    'footers de landing y blog eliminan +1 (442) 342-5050 y dejan solo +1 (760) 879 2821 (SMS/WhatsApp) con redes sociales',
+    !/342-5050/.test(footerComp) &&
+      !/980-5880/.test(footerComp) &&
+      /879 2821/.test(footerComp) &&
+      /smsWhatsappSupport/.test(footerComp) &&
+      /instagram\.com\/nelhealthcoach/.test(footerComp) &&
+      /tiktok\.com\/@nelhealthcoachoficial/.test(footerComp) &&
+      !/342-5050/.test(blogFooterComp) &&
+      !/980-5880/.test(blogFooterComp) &&
+      /879 2821/.test(blogFooterComp) &&
+      /smsWhatsappSupport/.test(blogFooterComp) &&
+      /instagram\.com\/nelhealthcoach/.test(blogFooterComp) &&
+      /tiktok\.com\/@nelhealthcoachoficial/.test(blogFooterComp),
+  );
 }
 
 main()

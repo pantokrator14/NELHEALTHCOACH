@@ -1154,7 +1154,7 @@ function buildFooter(doc: PDFKit.PDFDocument, data: PDFRecommendationData): void
   doc.text('Licencia Municipal: BLIC-IN-000492-2026 (Cathedral City, CA)  |  Registro Estatal CA (LLC): B20260151206', 0, currentY, { align: 'center', width: PAGE_WIDTH }); 
   currentY += 14;
   
-  doc.text(`Contacto: +1 (442) 342-5050 (ES)  |  +1 (442) 234-6169 (EN)`, 0, currentY, { align: 'center', width: PAGE_WIDTH }); 
+  doc.text(`Contacto (SMS/WhatsApp): +1 (760) 879 2821`, 0, currentY, { align: 'center', width: PAGE_WIDTH }); 
   currentY += 14;
   
   doc.text(`Email: contact@nelhealthcoach.com  |  Web: www.nelhealthcoach.com`, 0, currentY, { align: 'center', width: PAGE_WIDTH }); 

@@ -6,10 +6,49 @@ import { normalizeLang } from '@/lib/utils';
 import '@/lib/i18n';
 
 const SOCIAL_LINKS = [
-  { name: 'instagram', label: 'Instagram', href: 'https://www.instagram.com/nelhealthcoach', initial: 'I' },
-  { name: 'tiktok', label: 'TikTok', href: 'https://www.tiktok.com/@nelhealthcoachoficial', initial: 'T' },
-  { name: 'facebook', label: 'Facebook', href: 'https://facebook.com/NELHEALTHCOACH', initial: 'F' },
-];
+  {
+    name: 'instagram',
+    label: 'Instagram',
+    handle: '@nelhealthcoach',
+    href: 'https://www.instagram.com/nelhealthcoach',
+  },
+  {
+    name: 'tiktok',
+    label: 'TikTok',
+    handle: '@nelhealthcoachoficial',
+    href: 'https://www.tiktok.com/@nelhealthcoachoficial',
+  },
+  {
+    name: 'facebook',
+    label: 'Facebook',
+    handle: 'NELHEALTHCOACH',
+    href: 'https://facebook.com/NELHEALTHCOACH',
+  },
+] as const;
+
+const SocialIcon: React.FC<{ name: (typeof SOCIAL_LINKS)[number]['name'] }> = ({ name }) => {
+  if (name === 'instagram') {
+    return (
+      <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+        <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+        <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+      </svg>
+    );
+  }
+  if (name === 'tiktok') {
+    return (
+      <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5.8 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1.84-.1z" />
+      </svg>
+    );
+  }
+  return (
+    <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
+    </svg>
+  );
+};
 
 interface Props {
   lang?: string;
@@ -94,27 +133,39 @@ const Footer: React.FC<Props> = ({ lang: propLang }) => {
             <h4 className="text-lg font-semibold mb-4">{t('footer.contact')}</h4>
             <address className="not-italic text-gray-400">
               <p className="mb-2">contact@nelhealthcoach.com</p>
-              <p className="mb-2">+1 (442) 342-5050 - {t('footer.spanishSupport')}</p>
-              <p className="mb-2">+1 (760) 980-5880 - {t('footer.englishSupport')}</p>
+              <p className="mb-2">
+                <a
+                  href="https://wa.me/17608792821"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-white transition-colors"
+                >
+                  +1 (760) 879 2821
+                </a>{' '}
+                - {t('footer.smsWhatsappSupport')}
+              </p>
               <p>33450 shifting Sands Trail, cathedral city, CA, 92234 (USA)</p>
             </address>
           </div>
 
           <div>
             <h4 className="text-lg font-semibold mb-4">{t('footer.social')}</h4>
-            <div className="flex space-x-4">
+            <div className="flex flex-col space-y-2.5">
               {SOCIAL_LINKS.map((social) => (
                 <a
                   key={social.name}
                   href={social.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-gray-400 hover:text-white transition-colors focus-visible:ring-2 focus-visible:ring-blue-500 rounded-full"
-                  aria-label={`Síguenos en ${social.label}`}
+                  className="inline-flex items-center gap-2.5 text-sm text-gray-400 hover:text-white transition-colors focus-visible:ring-2 focus-visible:ring-blue-500 rounded-lg"
+                  aria-label={`${social.label}: ${social.handle}`}
                 >
-                  <div className="w-8 h-8 bg-gray-800 rounded-full flex items-center justify-center">
-                    {social.initial}
-                  </div>
+                  <span className="w-8 h-8 bg-gray-800 rounded-full flex items-center justify-center shrink-0">
+                    <SocialIcon name={social.name} />
+                  </span>
+                  <span>
+                    {social.name === 'facebook' ? social.label : social.handle}
+                  </span>
                 </a>
               ))}
             </div>

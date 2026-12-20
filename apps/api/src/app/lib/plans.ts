@@ -30,6 +30,7 @@ export interface PlanEntitlements {
   exercisesLimit: number | null;
   scannerEnabled: boolean;
   scannerMonthlyLimit: number;
+  circadianLibraryEnabled: boolean;
 }
 
 export interface CommercialPlan {
@@ -274,6 +275,7 @@ export function getPlanEntitlements(planId: string | null | undefined): PlanEnti
       exercisesLimit: null,
       scannerEnabled: true,
       scannerMonthlyLimit: PLAN_3_MONTHLY_SCANS_LIMIT,
+      circadianLibraryEnabled: true,
     };
   }
   if (planId === 'plan_2_transformacion') {
@@ -283,6 +285,7 @@ export function getPlanEntitlements(planId: string | null | undefined): PlanEnti
       exercisesLimit: PLAN_2_LIMITED_EXERCISES_COUNT,
       scannerEnabled: true,
       scannerMonthlyLimit: PLAN_2_MONTHLY_SCANS_LIMIT,
+      circadianLibraryEnabled: true,
     };
   }
   return {
@@ -291,6 +294,7 @@ export function getPlanEntitlements(planId: string | null | undefined): PlanEnti
     exercisesLimit: 0,
     scannerEnabled: false,
     scannerMonthlyLimit: 0,
+    circadianLibraryEnabled: false,
   };
 }
 

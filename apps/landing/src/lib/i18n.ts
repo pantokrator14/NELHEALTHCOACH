@@ -303,6 +303,7 @@ footer: {
       medicalDisclaimer: 'NelHealthCoach provides educational guidance on lifestyle and wellness habits. Nutritional plans, supplementation suggestions, and exercise routines generated or assisted by artificial intelligence do not constitute medical diagnosis, prescription, or clinical treatment. Always consult your physician before making drastic changes to your diet or physical activity.',
       spanishSupport: 'Spanish Support',
       englishSupport: 'English Support',
+      smsWhatsappSupport: 'SMS or WhatsApp messages only',
       copyright: '© 2025 NELHEALTHCOACH. All rights reserved.'
     }
   },
@@ -669,6 +670,7 @@ footer: {
       medicalDisclaimer: 'NelHealthCoach ofrece orientación educativa en hábitos de vida y bienestar. Los planes nutricionales, sugerencias de suplementación y rutinas de ejercicio generados o asistidos por inteligencia artificial no constituyen diagnóstico, prescripción médica ni tratamiento clínico. Consulte siempre a su médico antes de realizar cambios drásticos en su alimentación o actividad física.',
       spanishSupport: 'Asistencia en español',
       englishSupport: 'Asistencia en inglés',
+      smsWhatsappSupport: 'Solo mensajes SMS o WhatsApp',
       copyright: '© 2025 NELHEALTHCOACH. Todos los derechos reservados.'
     }
   },
@@ -1036,6 +1038,7 @@ footer: {
       medicalDisclaimer: 'NelHealthCoach fournit des conseils éducatifs sur les habitudes de vie et le bien-être. Les plans nutritionnels et programmes d’exercice assistés par l’IA ne constituent ni un diagnostic ni une prescription médicale. Consultez toujours votre médecin.',
       spanishSupport: 'Support en francais',
       englishSupport: 'Support en anglais',
+      smsWhatsappSupport: 'Messages SMS ou WhatsApp uniquement',
       copyright: '© 2025 NELHEALTHCOACH. Tous droits reserves.'
     }
   },
@@ -1403,6 +1406,7 @@ footer: {
       medicalDisclaimer: 'NelHealthCoach offre orientamento educativo su stile di vita e benessere. I piani nutrizionali e le routine di allenamento assistite da IA non costituiscono diagnosi o prescrizione medica. Consulta sempre il tuo medico.',
       spanishSupport: 'Supporto in italiano',
       englishSupport: 'Supporto in inglese',
+      smsWhatsappSupport: 'Solo messaggi SMS o WhatsApp',
       copyright: '© 2025 NELHEALTHCOACH. Tutti i diritti riservati.'
     }
   },
@@ -1771,6 +1775,7 @@ footer: {
       medicalDisclaimer: 'NelHealthCoach oferece orientação educativa em hábitos de vida e bem-estar. Os planos nutricionais e treinos assistidos por inteligência artificial não constituem diagnóstico ou prescrição médica. Consulte sempre o seu médico.',
       spanishSupport: 'Suporte em Portugues',
       englishSupport: 'Suporte em Ingles',
+      smsWhatsappSupport: 'Apenas mensagens SMS ou WhatsApp',
       copyright: '© 2025 NELHEALTHCOACH. Todos os direitos reservados.'
     }
   },
@@ -2138,6 +2143,7 @@ footer: {
       medicalDisclaimer: 'NelHealthCoach bietet pädagogische Orientierung für Lebensstil und Wohlbefinden. KI-unterstützte Pläne stellen weder Diagnose noch ärztliche Verordnung dar. Konsultieren Sie stets Ihren Arzt vor grundlegenden Änderungen.',
       spanishSupport: 'Support auf Deutsch',
       englishSupport: 'Support auf Englisch',
+      smsWhatsappSupport: 'Nur SMS- oder WhatsApp-Nachrichten',
       copyright: '© 2025 NELHEALTHCOACH. Alle Rechte vorbehalten.'
     }
   },

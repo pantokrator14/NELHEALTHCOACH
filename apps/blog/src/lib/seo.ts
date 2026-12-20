@@ -95,6 +95,11 @@ export function buildPostJsonLd(post: PostSeoInput): Record<string, unknown> {
       name: 'NelHealthCoach',
       url: 'https://www.nelhealthcoach.com',
       logo: { '@type': 'ImageObject', url: absoluteUrl('/images/logo.png') },
+      sameAs: [
+        'https://www.instagram.com/nelhealthcoach',
+        'https://www.tiktok.com/@nelhealthcoachoficial',
+        'https://facebook.com/NELHEALTHCOACH',
+      ],
     },
   };
 
@@ -137,6 +142,11 @@ export function buildBlogJsonLd(input: {
       name: 'NelHealthCoach',
       url: 'https://www.nelhealthcoach.com',
       logo: { '@type': 'ImageObject', url: absoluteUrl('/images/logo.png') },
+      sameAs: [
+        'https://www.instagram.com/nelhealthcoach',
+        'https://www.tiktok.com/@nelhealthcoachoficial',
+        'https://facebook.com/NELHEALTHCOACH',
+      ],
     },
     ...(input.authorName
       ? {

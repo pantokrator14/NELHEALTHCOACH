@@ -464,6 +464,17 @@ export interface ClientPortalData {
       remainingThisMonth: number;
       monthKey: string;
     };
+    circadianLibrary?: {
+      enabled: boolean;
+      completedLessonsCount: number;
+      totalLessonsCount: number;
+      todayDateKey: string;
+      todayCompletedCount: number;
+      todayTotalCount: number;
+      todayPct: number;
+      streakDays: number;
+      weeklyAdherencePct: number;
+    };
   } | null;
   hasPaidPlan: boolean;
   purchasedPlansCount?: number;
@@ -477,6 +488,39 @@ export interface ClientPortalData {
   videoSessions: ClientVideoSession[];
   hasApprovedRecommendations: boolean;
 }
+
+export interface CircadianDaySummaryData {
+  dateKey: string;
+  completedItems: string[];
+  completedCount: number;
+  totalCount: number;
+  pct: number;
+  completedBlocks: string[];
+}
+
+export interface CircadianProgressData {
+  completedLessons: string[];
+  completedLessonsCount: number;
+  totalLessonsCount: number;
+  todayDateKey: string;
+  todayItems: string[];
+  todayCompletedCount: number;
+  todayTotalCount: number;
+  todayPct: number;
+  todayCompletedBlocks: string[];
+  streakDays: number;
+  weeklyAdherencePct: number;
+  recentDays: CircadianDaySummaryData[];
+  clientTimezone: string;
+  activePlanId: CommercialPlanId | null;
+  readOnly: boolean;
+  isCoachPreview: boolean;
+}
+
+export type CircadianMutationPayload =
+  | { action: 'toggle_lesson'; lessonId: string; completed?: boolean }
+  | { action: 'toggle_item'; itemId: string; dateKey?: string; completed?: boolean }
+  | { action: 'toggle_block'; blockId: string; dateKey?: string; completed?: boolean };
 
 export const apiClient = {
   async downloadRecommendationPdf(clientId: string, sessionId: string): Promise<{ blob: Blob; filename: string }> {
@@ -2253,5 +2297,62 @@ export const apiClient = {
       throw apiError(result, 'Error al guardar tu historial de salud', response.status);
     }
     return result;
+  },
+
+  async getCircadianProgress(healthFormId?: string): Promise<{ success: boolean; data: CircadianProgressData }> {
+    const qs = healthFormId ? `?healthFormId=${encodeURIComponent(healthFormId)}` : '';
+    const response = await fetch(`${API_BASE_URL}/api/circadian/progress${qs}`, {
+      headers: getAuthHeaders(),
+      cache: 'no-store',
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      if (response.status === 401 && typeof window !== 'undefined') {
+        clearAuthToken();
+        window.location.href = '/login';
+      }
+      throw apiError(result, 'Error al cargar la Biblioteca Circadiana', response.status);
+    }
+    return result;
+  },
+
+  async updateCircadianProgress(
+    payload: CircadianMutationPayload
+  ): Promise<{ success: boolean; data: CircadianProgressData }> {
+    const response = await fetch(`${API_BASE_URL}/api/circadian/progress`, {
+      method: 'PUT',
+      headers: getAuthHeaders(),
+      body: JSON.stringify(payload),
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      if (response.status === 401 && typeof window !== 'undefined') {
+        clearAuthToken();
+        window.location.href = '/login';
+      }
+      throw apiError(result, 'Error al guardar el progreso circadiano', response.status);
+    }
+    clearDedupeCache('client-portal');
+    return result;
+  },
+
+  async downloadCircadianChecklistPdf(lang: string): Promise<void> {
+    const safeLang = encodeURIComponent((lang || 'es').split('-')[0].toLowerCase());
+    const response = await fetch(`${API_BASE_URL}/api/circadian/checklist-pdf?lang=${safeLang}`, {
+      headers: getAuthHeaders(),
+    });
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      throw apiError(errorData, 'Error al descargar el Checklist PDF', response.status);
+    }
+    const blob = await response.blob();
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `Checklist-Circadiano-NEL-${safeLang.toUpperCase()}.pdf`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    window.URL.revokeObjectURL(url);
   },
 };
