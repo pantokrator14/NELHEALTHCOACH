@@ -35,7 +35,7 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
-    const connectSrc = `connect-src 'self' https://cloudflareinsights.com https://*.cloudflareinsights.com https://api.stripe.com https://*.nelhealthcoach.com ${apiUrl} ws:`;
+    const connectSrc = `connect-src 'self' https://cloudflareinsights.com https://*.cloudflareinsights.com https://api.stripe.com https://*.nelhealthcoach.com https://nelhealthcoach-bucket.s3.us-west-1.amazonaws.com ${apiUrl} ws:`;
 
     return [
       {

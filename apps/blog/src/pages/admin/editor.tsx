@@ -127,11 +127,22 @@ const AdminEditorPage: React.FC = () => {
         saved = await apiClient.createPost(input);
       }
 
-      // Si hay imagen nueva, subirla y asociarla a la entrada
+      // Si hay imagen nueva, subirla y asociarla a la entrada.
+      // Si la subida falla tras crear un artículo nuevo, cambiamos la ruta a ?slug=
+      // para que un reintento actualice el mismo artículo en lugar de duplicarlo.
       if (coverFile) {
-        const img = await uploadCover(saved.id);
-        if (img) {
-          saved = await apiClient.updatePost(saved.id, { ...input, coverImage: img });
+        try {
+          const img = await uploadCover(saved.id);
+          if (img) {
+            saved = await apiClient.updatePost(saved.id, { ...input, coverImage: img });
+          }
+        } catch (uploadErr) {
+          if (!isEditing && saved.slug) {
+            void router.replace(`/admin/editor?slug=${encodeURIComponent(saved.slug)}`, undefined, {
+              shallow: true,
+            });
+          }
+          throw uploadErr;
         }
       }
 
