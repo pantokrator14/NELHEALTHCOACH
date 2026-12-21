@@ -128,9 +128,13 @@ async function getHandler(request: NextRequest) {
       results = results.slice(0, limit);
 
       const res = NextResponse.json({ success: true, data: results });
-      if (!isAdmin) {
-        res.headers.set('Cache-Control', 'public, s-maxage=1800, stale-while-revalidate=86400');
-        res.headers.set('CDN-Cache-Control', 'max-age=1800');
+      res.headers.set('Vary', 'Authorization');
+      if (isAdmin) {
+        res.headers.set('Cache-Control', 'private, no-store');
+      } else {
+        // Caché corto en CDN para absorber picos sin retrasar 30m–24h la aparición
+        // de imágenes/ediciones recién publicadas desde /admin.
+        res.headers.set('Cache-Control', 'public, s-maxage=30, stale-while-revalidate=60');
       }
       return res;
     } catch (error: unknown) {
