@@ -117,6 +117,12 @@ export async function secureRoute(
   // 2. Shield body scan
   const shieldResult = requireShieldBody(body);
   if (!shieldResult.passed) {
+    logger.warn('GUARDRAILS', 'Shield bloqueó solicitud', {
+      path: request.nextUrl.pathname,
+      method: request.method,
+      reason: shieldResult.reason,
+      statusCode: shieldResult.statusCode ?? 403,
+    });
     return shieldResult;
   }
 
@@ -124,6 +130,12 @@ export async function secureRoute(
   if (checkPromptInjection) {
     const injectionResult = requirePromptInjectionCheck(body);
     if (!injectionResult.passed) {
+      logger.warn('PROMPT_INJECTION', 'Prompt injection bloqueó solicitud', {
+        path: request.nextUrl.pathname,
+        method: request.method,
+        reason: injectionResult.reason,
+        statusCode: injectionResult.statusCode ?? 403,
+      });
       return injectionResult;
     }
   }
