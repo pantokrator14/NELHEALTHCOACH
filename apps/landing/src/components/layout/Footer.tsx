@@ -56,7 +56,7 @@ const SocialIcon: React.FC<{ name: (typeof SOCIAL_LINKS)[number]['name'] }> = ({
  * - Información de la empresa y datos fiscales
  * - Enlaces rápidos (Blog y Centro de Ayuda)
  * - Enlaces legales estructurados
- * - Información de contacto y soporte (support@nelhealthcoach.com)
+ * - Información de contacto (contact@nelhealthcoach.com) y acceso a soporte (/ayuda)
  * - Redes sociales
  * - Descargo médico legal indeleble
  */
@@ -134,8 +134,8 @@ const Footer: React.FC = () => {
             <h4 className="text-lg font-semibold mb-4">{t('landing.footer.contact')}</h4>
             <address className="not-italic text-gray-400 text-sm space-y-2">
               <p>
-                <a href="mailto:support@nelhealthcoach.com" className="hover:text-white transition-colors">
-                  support@nelhealthcoach.com
+                <a href="mailto:contact@nelhealthcoach.com" className="hover:text-white transition-colors">
+                  contact@nelhealthcoach.com
                 </a>
               </p>
               <p>

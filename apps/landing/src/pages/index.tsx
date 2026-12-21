@@ -44,13 +44,21 @@ const schemaData = {
         'https://www.tiktok.com/@nelhealthcoachoficial',
         'https://facebook.com/NELHEALTHCOACH',
       ],
-      contactPoint: {
-        '@type': 'ContactPoint',
-        telephone: '+1-760-879-2821',
-        email: 'support@nelhealthcoach.com',
-        contactType: 'customer support',
-        availableLanguage: ['Spanish', 'English'],
-      },
+      contactPoint: [
+        {
+          '@type': 'ContactPoint',
+          telephone: '+1-760-879-2821',
+          email: 'contact@nelhealthcoach.com',
+          contactType: 'customer service',
+          availableLanguage: ['Spanish', 'English'],
+        },
+        {
+          '@type': 'ContactPoint',
+          email: 'support@nelhealthcoach.com',
+          contactType: 'technical support',
+          availableLanguage: ['Spanish', 'English'],
+        },
+      ],
       founder: {
         '@id': 'https://www.nelhealthcoach.com/#sobre-mi',
       },
