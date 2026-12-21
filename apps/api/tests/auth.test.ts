@@ -15,11 +15,14 @@
 import 'dotenv/config';
 import { NextRequest } from 'next/server';
 import { ObjectId } from 'mongodb';
+import jwt from 'jsonwebtoken';
 import { POST as login } from '../src/app/api/auth/login/route';
 import { POST as register } from '../src/app/api/auth/register/route';
 import { POST as me } from '../src/app/api/auth/me/route';
 import { POST as changePassword } from '../src/app/api/auth/change-password/route';
-import { connectDB, registerCleanup, runCleanup, authedRequest, coachToken } from './helpers';
+import { POST as createBlogPost } from '../src/app/api/blog/posts/route';
+import { GET as listClients } from '../src/app/api/clients/route';
+import { connectDB, registerCleanup, runCleanup, authedRequest, coachToken, JWT_SECRET } from './helpers';
 
 let failures = 0, passes = 0;
 // visitorId único por run: cada ejecución tiene su propio bucket de rate limit
@@ -132,6 +135,82 @@ async function main() {
     if (res.status === 429) break; // alcanzamos el rate limit
   }
   check('tras varios intentos fallidos → 429', lastStatus === 429, `status=${lastStatus}`);
+
+  // ═══ 7. TOKEN TAMPERING / ESCALACIÓN DE PRIVILEGIOS (ataque de manipulación de sesión) ═══
+  section('7. Manipulación de tokens y escalación de privilegios');
+  const blogPostsUrl = 'http://localhost:3001/api/blog/posts';
+  const clientsUrl = 'http://localhost:3001/api/clients';
+
+  // 7a. Token en hexadecimal sin firma (user=marta.v;role=admin)
+  const hexForgedToken = Buffer.from('user=marta.v;role=admin', 'utf8').toString('hex');
+  res = await me(authedRequest(`${base}/me`, 'POST', hexForgedToken), { params: Promise.resolve({}) });
+  check('token hex sin firma (role=admin) en /auth/me → 401', res.status === 401, `status=${res.status}`);
+  res = await createBlogPost(
+    authedRequest(blogPostsUrl, 'POST', hexForgedToken, { title: 'Forged Hex', content: 'x' }),
+    { params: Promise.resolve({}) },
+  );
+  check('token hex sin firma (role=admin) en POST /blog/posts → 401', res.status === 401, `status=${res.status}`);
+
+  // 7b. JWT válido de coach con payload alterado a role='admin' conservando la firma original
+  const validCoachJwt = coachToken(fakeCoachId, 'coach');
+  const [jwtHeader, jwtPayload, jwtSig] = validCoachJwt.split('.');
+  const decodedPayload = JSON.parse(Buffer.from(jwtPayload, 'base64url').toString('utf8'));
+  const tamperedPayload = Buffer.from(
+    JSON.stringify({ ...decodedPayload, role: 'admin' }),
+    'utf8',
+  ).toString('base64url');
+  const tamperedJwt = `${jwtHeader}.${tamperedPayload}.${jwtSig}`;
+  res = await createBlogPost(
+    authedRequest(blogPostsUrl, 'POST', tamperedJwt, { title: 'Tampered', content: 'x' }),
+    { params: Promise.resolve({}) },
+  );
+  check('JWT alterado (coach → admin, firma inválida) → 401', res.status === 401, `status=${res.status}`);
+
+  // 7c. JWT con algoritmo "none" (sin firma) reclamando role='admin'
+  const noneHeader = Buffer.from(JSON.stringify({ alg: 'none', typ: 'JWT' }), 'utf8').toString('base64url');
+  const nonePayload = Buffer.from(
+    JSON.stringify({ coachId: fakeCoachId, email: 'attacker@test.local', role: 'admin' }),
+    'utf8',
+  ).toString('base64url');
+  const algNoneJwt = `${noneHeader}.${nonePayload}.`;
+  res = await createBlogPost(
+    authedRequest(blogPostsUrl, 'POST', algNoneJwt, { title: 'Alg None', content: 'x' }),
+    { params: Promise.resolve({}) },
+  );
+  check('JWT alg=none (role=admin) → 401', res.status === 401, `status=${res.status}`);
+
+  // 7d. JWT firmado con secreto falso reclamando role='admin'
+  const fakeSecretJwt = jwt.sign(
+    { coachId: fakeCoachId, email: 'attacker@test.local', role: 'admin' },
+    'wrong-secret-key-for-test',
+    { algorithm: 'HS256', expiresIn: '1h' },
+  );
+  res = await createBlogPost(
+    authedRequest(blogPostsUrl, 'POST', fakeSecretJwt, { title: 'Wrong Secret', content: 'x' }),
+    { params: Promise.resolve({}) },
+  );
+  check('JWT firmado con secreto incorrecto (role=admin) → 401', res.status === 401, `status=${res.status}`);
+
+  // 7e. JWT válido de coach intentando acción exclusiva de admin → 403
+  res = await createBlogPost(
+    authedRequest(blogPostsUrl, 'POST', validCoachJwt, { title: 'Coach Escalation', content: 'x' }),
+    { params: Promise.resolve({}) },
+  );
+  check('JWT válido de coach en POST /blog/posts (solo admin) → 403', res.status === 403, `status=${res.status}`);
+
+  // 7f. JWT válido de client intentando endpoint exclusivo de coach/admin → 403
+  const validClientJwt = jwt.sign(
+    { clientAccountId: new ObjectId().toString(), coachId: fakeCoachId, email: 'c@test.local', role: 'client' },
+    JWT_SECRET,
+    { algorithm: 'HS256', expiresIn: '1h' },
+  );
+  res = await listClients(authedRequest(clientsUrl, 'GET', validClientJwt), { params: Promise.resolve({}) });
+  check('JWT válido de client en GET /clients (solo coach/admin) → 403', res.status === 403, `status=${res.status}`);
+  res = await createBlogPost(
+    authedRequest(blogPostsUrl, 'POST', validClientJwt, { title: 'Client Escalation', content: 'x' }),
+    { params: Promise.resolve({}) },
+  );
+  check('JWT válido de client en POST /blog/posts (solo admin) → 403', res.status === 403, `status=${res.status}`);
 }
 
 main()

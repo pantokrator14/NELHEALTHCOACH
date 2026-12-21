@@ -284,8 +284,9 @@ async function main() {
       /destination:\s*'\/ayuda'/.test(landingNextConfig),
   );
   check(
-    'correo unificado en support@nelhealthcoach.com (sin soporte@ residual)',
-    /support@nelhealthcoach\.com/.test(footerComp) &&
+    'correos separados correctamente: contact@ en footer, support@ en ayuda/soporte (sin soporte@ residual)',
+    /contact@nelhealthcoach\.com/.test(footerComp) &&
+      !/support@nelhealthcoach\.com/.test(footerComp) &&
       !/soporte@nelhealthcoach\.com/.test(footerComp) &&
       !/soporte@nelhealthcoach\.com/.test(legalContentFile),
   );

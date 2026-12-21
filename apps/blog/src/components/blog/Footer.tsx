@@ -132,7 +132,11 @@ const Footer: React.FC<Props> = ({ lang: propLang }) => {
           <div>
             <h4 className="text-lg font-semibold mb-4">{t('footer.contact')}</h4>
             <address className="not-italic text-gray-400">
-              <p className="mb-2">contact@nelhealthcoach.com</p>
+              <p className="mb-2">
+                <a href="mailto:contact@nelhealthcoach.com" className="hover:text-white transition-colors">
+                  contact@nelhealthcoach.com
+                </a>
+              </p>
               <p className="mb-2">
                 <a
                   href="https://wa.me/17608792821"

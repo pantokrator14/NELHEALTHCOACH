@@ -29,7 +29,7 @@ export type AnyAuthPayload = CoachJwtPayload | ClientJwtPayload;
 export function verifyAnyToken(token: string): AnyAuthPayload {
   try {
     logger.debug('AUTH', 'Verificando token JWT');
-    const decoded = jwt.verify(token, JWT_SECRET) as AnyAuthPayload;
+    const decoded = jwt.verify(token, JWT_SECRET, { algorithms: ['HS256'] }) as AnyAuthPayload;
     return decoded;
   } catch (error) {
     logger.error('AUTH', 'Error verificando token JWT', error as Error);
@@ -165,7 +165,7 @@ export function generateToken(payload: Record<string, unknown>): string {
       coachId: payload.coachId,
       role: payload.role,
     });
-    const token = jwt.sign(payload, JWT_SECRET, { expiresIn: '24h' });
+    const token = jwt.sign(payload, JWT_SECRET, { algorithm: 'HS256', expiresIn: '24h' });
     logger.debug('AUTH', 'Token JWT generado exitosamente');
     return token;
   } catch (error) {
@@ -211,7 +211,7 @@ export function generateClientSessionToken(
       exp: Math.floor(Date.now() / 1000) + expiresInSeconds,
     };
 
-    const token = jwt.sign(payload, JWT_SECRET);
+    const token = jwt.sign(payload, JWT_SECRET, { algorithm: 'HS256' });
     logger.debug('AUTH', 'Token de sesión generado exitosamente');
     return token;
   } catch (error) {
@@ -223,7 +223,7 @@ export function generateClientSessionToken(
 export function verifySessionToken(token: string): ClientSessionPayload {
   try {
     logger.debug('AUTH', 'Verificando token de sesión de cliente');
-    const decoded = jwt.verify(token, JWT_SECRET) as ClientSessionPayload;
+    const decoded = jwt.verify(token, JWT_SECRET, { algorithms: ['HS256'] }) as ClientSessionPayload;
 
     if (decoded.type !== 'client-session') {
       throw new Error('El token no es de tipo client-session');
