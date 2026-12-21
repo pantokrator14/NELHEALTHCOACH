@@ -746,6 +746,39 @@ async function main() {
   res = await getComments(testRequest(`${base}/comments?post=${commentSlug}`), { params: Promise.resolve({}) });
   body = await res.json();
   check('eliminado ya no aparece en público', !(body?.data ?? []).some((c: { id: string }) => c.id === commentId));
+
+  // ═══ 15. Shield: sin falsos positivos en prosa de salud, ataques reales bloqueados ═══
+  section('15. Shield — prosa de salud permitida y SQLi/XSS reales bloqueados');
+  const prosePost = await createAsAdmin(uniqueTitle('Sleep and Nutrition Guide'), {
+    content:
+      'Deep sleep helps drop cortisol, select whole foods, update your daily habits, ' +
+      'insert healthy fats, delete stress triggers, and set a personal benchmark. ' +
+      'Even inline markdown like `balance`, `morning`, `transform`, and `fresh` must pass.',
+    category: 'salud',
+    tags: ['sleep', 'circadiano'],
+    isPublished: false,
+  });
+  check(
+    'artículo con "sleep/drop/select/update/insert/delete/benchmark" → 201',
+    prosePost.res.status === 201 && Boolean(prosePost.body?.data?.id),
+    `status=${prosePost.res.status}, msg=${prosePost.body?.message}`,
+  );
+  if (prosePost.body?.data?.id) registerCleanup('entries', prosePost.body.data.id);
+
+  const sqliStacked = await createAsAdmin(uniqueTitle('SQLi stacked'), {
+    content: 'texto; DROP TABLE users',
+  });
+  check('SQLi stacked (; DROP TABLE) → 403', sqliStacked.res.status === 403, `status=${sqliStacked.res.status}`);
+
+  const sqliSleepFn = await createAsAdmin(uniqueTitle('SQLi sleep'), {
+    content: 'test SLEEP(5)',
+  });
+  check('SQLi función SLEEP(5) → 403', sqliSleepFn.res.status === 403, `status=${sqliSleepFn.res.status}`);
+
+  const xssScript = await createAsAdmin(uniqueTitle('XSS script'), {
+    content: '<script>alert("x")</script>',
+  });
+  check('XSS <script> → 403', xssScript.res.status === 403, `status=${xssScript.res.status}`);
 }
 
 main()

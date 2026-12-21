@@ -136,8 +136,12 @@ const AdminEditorPage: React.FC = () => {
       }
 
       await router.push('/admin');
-    } catch {
-      setError(t('admin.errorSaving'));
+    } catch (err) {
+      const msg = err instanceof Error && err.message ? err.message : t('admin.errorSaving');
+      setError(msg);
+      if (typeof window !== 'undefined') {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
     } finally {
       setSaving(false);
     }
@@ -343,6 +347,12 @@ const AdminEditorPage: React.FC = () => {
                 )}
               </label>
             </div>
+
+            {error && (
+              <p role="alert" className="text-red-700 text-sm bg-red-50 border border-red-200 rounded-lg px-3 py-2">
+                {error}
+              </p>
+            )}
 
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pt-4 border-t border-orange-100">
               <label className="flex items-center space-x-2 text-sm font-medium text-green-800">

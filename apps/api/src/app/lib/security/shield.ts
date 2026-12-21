@@ -30,12 +30,12 @@ const SHIELD_PATTERNS: readonly ShieldPattern[] = [
   },
   {
     name: 'SQLi: exec/xp_cmdshell',
-    pattern: /\b(EXEC|x?p_cmdshell|sp_executesql)\b/i,
+    pattern: /\b(x?p_cmdshell|sp_executesql)\b|\bEXEC\s*(?:\(|xp_|sp_)/i,
     category: 'sqli',
   },
   {
     name: 'SQLi: load_file/info',
-    pattern: /\b(LOAD_FILE|SLEEP|BENCHMARK|INFORMATION_SCHEMA)\b/i,
+    pattern: /\b(LOAD_FILE|INFORMATION_SCHEMA)\b|\b(SLEEP|BENCHMARK)\s*\(/i,
     category: 'sqli',
   },
   {
@@ -45,7 +45,7 @@ const SHIELD_PATTERNS: readonly ShieldPattern[] = [
   },
   {
     name: 'SQLi: stacked queries',
-    pattern: /[;\s](DROP|DELETE|INSERT|UPDATE|SELECT)\s/i,
+    pattern: /;\s*(DROP|DELETE|INSERT|UPDATE|SELECT|ALTER|TRUNCATE)\b/i,
     category: 'sqli',
   },
 
@@ -133,7 +133,7 @@ const SHIELD_PATTERNS: readonly ShieldPattern[] = [
   // ── Shell / Command Injection ──
   {
     name: 'Shell: backtick command',
-    pattern: /`[^`]*(?:rm|wget|curl|nc|bash|sh|powershell)[^`]*`/i,
+    pattern: /`[^`]*\b(?:rm|wget|curl|nc|bash|sh|powershell)\b[^`]*`/i,
     category: 'shellInjection',
   },
   {
