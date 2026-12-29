@@ -126,6 +126,9 @@ async function getHandler(request: NextRequest) {
         isActive: coach.isActive !== false,
         trialStatus: coach.trialStatus || 'none',
         subscriptionStatus: coach.subscriptionStatus,
+        accessType: coach.accessType || 'standard',
+        complimentaryMembershipGrantedAt: coach.complimentaryMembershipGrantedAt?.toISOString() || null,
+        complimentaryMembershipExpiresAt: coach.complimentaryMembershipExpiresAt?.toISOString() || null,
         trialEndDate: coach.trialEndDate?.toISOString(),
         hasStripeCustomer: !!coach.stripeCustomerId,
         daysRemaining: trialDaysRemaining,
@@ -336,11 +339,32 @@ async function putHandler(request: NextRequest) {
 export const PUT = apiHandler(putHandler);
 
 function getSubscriptionLabel(
-  coach: { isSuspended?: boolean; trialStatus?: string; subscriptionStatus?: string },
+  coach: {
+    isSuspended?: boolean;
+    trialStatus?: string;
+    subscriptionStatus?: string;
+    accessType?: string;
+    complimentaryMembershipExpiresAt?: Date | null;
+  },
   daysRemaining: number,
   trialIsActive: boolean
 ): string {
   if (coach.isSuspended) return 'Cuenta suspendida';
+  if (coach.accessType === 'complimentary' && coach.complimentaryMembershipExpiresAt) {
+    const exp = new Date(coach.complimentaryMembershipExpiresAt);
+    if (exp > new Date()) {
+      const formatted = exp.toLocaleDateString('es-ES', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+      });
+      return `Membresía gratuita activa (hasta ${formatted})`;
+    }
+    return 'Membresía gratuita vencida';
+  }
+  if (coach.accessType === 'invited_trial') {
+    return 'Asesor de prueba (invitación)';
+  }
   if (coach.trialStatus === 'active' && trialIsActive) {
     return `Tienes ${daysRemaining} días restantes de prueba`;
   }

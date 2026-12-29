@@ -400,6 +400,63 @@ async function main() {
       /instagram\.com\/nelhealthcoach/.test(blogFooterComp) &&
       /tiktok\.com\/@nelhealthcoachoficial/.test(blogFooterComp),
   );
+
+  // ═══ 13. Enlaces 1 uso para coaches de prueba, Membresía 1 año y Biblioteca Circadiana v2 ═══
+  section('13. Enlaces de 1 uso para coaches de prueba, membresía 1 año y mejoras Circadian');
+  const inviteRoute = fs.readFileSync(path.join(API_DIR, 'coaches/invite/route.ts'), 'utf-8');
+  const inviteValidateRoute = fs.readFileSync(path.join(API_DIR, 'coaches/invite/validate/route.ts'), 'utf-8');
+  const inviteRegisterRoute = fs.readFileSync(path.join(API_DIR, 'coaches/invite/register/route.ts'), 'utf-8');
+  const grantMembershipRoute = fs.readFileSync(path.join(API_DIR, 'coaches/[id]/grant-membership/route.ts'), 'utf-8');
+  const invitePage = fs.readFileSync(path.join(dashboardSrcDir, 'pages/register/invite/[token].tsx'), 'utf-8');
+  const custom404Page = fs.readFileSync(path.join(dashboardSrcDir, 'pages/404.tsx'), 'utf-8');
+
+  check(
+    'coaches/invite protege GET/POST solo admin, usa hashToken (SEC-15) y private, no-store',
+    /requireCoachAuth/.test(inviteRoute) &&
+      /auth\.role !== 'admin'/.test(inviteRoute) &&
+      /hashToken/.test(inviteRoute) &&
+      /private, no-store/.test(inviteRoute),
+  );
+  check(
+    'coaches/invite/validate usa transición atómica active -> in_use, secureRoute y private, no-store',
+    /findOneAndUpdate/.test(inviteValidateRoute) &&
+      /status: 'active'/.test(inviteValidateRoute) &&
+      /status: 'in_use'/.test(inviteValidateRoute) &&
+      /secureRoute/.test(inviteValidateRoute) &&
+      /private, no-store/.test(inviteValidateRoute),
+  );
+  check(
+    'coaches/invite/register fuerza role=coach, accessType=invited_trial, trialStatus=none y valida Zod/duplicados antes de consumir',
+    /registerSchema\.safeParse/.test(inviteRegisterRoute) &&
+      /role: 'coach'/.test(inviteRegisterRoute) &&
+      /accessType: 'invited_trial'/.test(inviteRegisterRoute) &&
+      /trialStatus: 'none'/.test(inviteRegisterRoute) &&
+      /status: 'used'/.test(inviteRegisterRoute) &&
+      /secureRoute/.test(inviteRegisterRoute),
+  );
+  check(
+    'coaches/[id]/grant-membership exige admin, bloquea target admin, restringe a asesores invitados, registra auditoría y private, no-store',
+    /requireCoachAuth/.test(grantMembershipRoute) &&
+      /auth\.role !== 'admin'/.test(grantMembershipRoute) &&
+      /coach\.role === 'admin'/.test(grantMembershipRoute) &&
+      /invitedByAdminId/.test(grantMembershipRoute) &&
+      /setFullYear\(expiresAt\.getFullYear\(\) \+ 1\)/.test(grantMembershipRoute) &&
+      /logAuditEvent/.test(grantMembershipRoute) &&
+      /private, no-store/.test(grantMembershipRoute),
+  );
+  check(
+    'páginas register/invite/[token].tsx y 404.tsx sin dangerouslySetInnerHTML ni localStorage para sessionNonce',
+    !/dangerouslySetInnerHTML/.test(invitePage) &&
+      !/dangerouslySetInnerHTML/.test(custom404Page) &&
+      !/localStorage\.setItem\([^)]*sessionNonce/.test(invitePage) &&
+      !/sessionStorage\.setItem\([^)]*sessionNonce/.test(invitePage),
+  );
+  check(
+    'circadian.tsx corrige scroll al contenedor #dashboard-main-scroll e incluye notas clínicas y bloque en vivo',
+    /dashboard-main-scroll/.test(circadianPage) &&
+      /ClinicalNoteCallout/.test(circadianPage) &&
+      /resolveCurrentCircadianBlock/.test(circadianPage),
+  );
 }
 
 main()

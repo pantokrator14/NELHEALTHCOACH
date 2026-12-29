@@ -64,6 +64,16 @@ export interface ICoach extends Document {
   contractVersion?: string;
   /** Fecha y hora de aceptación del acuerdo */
   contractAcceptedAt?: Date | null;
+  /** Tipo de acceso de la cuenta del coach */
+  accessType?: 'standard' | 'invited_trial' | 'complimentary';
+  /** ID del admin que generó el enlace de invitación de un solo uso */
+  invitedByAdminId?: string | null;
+  /** Fecha en que el admin concedió la membresía gratuita de 1 año */
+  complimentaryMembershipGrantedAt?: Date | null;
+  /** Fecha de vencimiento de la membresía gratuita de 1 año */
+  complimentaryMembershipExpiresAt?: Date | null;
+  /** ID del admin que concedió la membresía gratuita */
+  complimentaryMembershipGrantedBy?: string | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -215,6 +225,27 @@ const CoachSchema = new Schema<ICoach>(
     },
     contractAcceptedAt: {
       type: Date,
+      default: null,
+    },
+    accessType: {
+      type: String,
+      enum: ['standard', 'invited_trial', 'complimentary'],
+      default: 'standard',
+    },
+    invitedByAdminId: {
+      type: String,
+      default: null,
+    },
+    complimentaryMembershipGrantedAt: {
+      type: Date,
+      default: null,
+    },
+    complimentaryMembershipExpiresAt: {
+      type: Date,
+      default: null,
+    },
+    complimentaryMembershipGrantedBy: {
+      type: String,
       default: null,
     },
   },

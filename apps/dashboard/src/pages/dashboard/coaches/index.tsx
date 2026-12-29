@@ -24,6 +24,10 @@ interface Coach {
   isSuspended: boolean;
   trialStatus: string;
   subscriptionStatus: string;
+  accessType?: 'standard' | 'invited_trial' | 'complimentary';
+  isInvitedCoach?: boolean;
+  complimentaryMembershipGrantedAt?: string | null;
+  complimentaryMembershipExpiresAt?: string | null;
   createdAt: string;
   clientCount: number;
   stripeConnect?: {
@@ -31,6 +35,17 @@ interface Coach {
     onboardingComplete: boolean;
     payoutsEnabled: boolean;
   };
+}
+
+interface CoachInviteItem {
+  id: string;
+  label: string;
+  status: 'active' | 'in_use' | 'used' | 'abandoned' | 'revoked' | 'expired';
+  openedAt: string | null;
+  usedAt: string | null;
+  revokedAt: string | null;
+  expiresAt: string;
+  createdAt: string;
 }
 
 type SortField = 'createdAt' | 'firstName' | 'clientCount';
@@ -45,6 +60,14 @@ export default function CoachesPage() {
   const [loading, setLoading] = useState(true);
   const [selectedCoach, setSelectedCoach] = useState<Coach | null>(null);
   const [deletingCoach, setDeletingCoach] = useState<string | null>(null);
+  const [grantingCoachId, setGrantingCoachId] = useState<string | null>(null);
+  const [inviteModalOpen, setInviteModalOpen] = useState(false);
+  const [inviteLabel, setInviteLabel] = useState('');
+  const [generatingInvite, setGeneratingInvite] = useState(false);
+  const [generatedInviteLink, setGeneratedInviteLink] = useState<string | null>(null);
+  const [invitesList, setInvitesList] = useState<CoachInviteItem[]>([]);
+  const [loadingInvites, setLoadingInvites] = useState(false);
+  const [revokingInviteId, setRevokingInviteId] = useState<string | null>(null);
   const { showToast, ToastComponent } = useToast();
 
   // Buscador y filtros
@@ -131,6 +154,149 @@ export default function CoachesPage() {
     })();
   }, [router, userRole]);
 
+  const formatShortDate = (iso?: string | null) => {
+    if (!iso) return '';
+    try {
+      return new Date(iso).toLocaleDateString(undefined, {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+      });
+    } catch {
+      return '';
+    }
+  };
+
+  const hasActiveComplimentary = (coach: Coach) =>
+    coach.accessType === 'complimentary' &&
+    Boolean(coach.complimentaryMembershipExpiresAt) &&
+    new Date(coach.complimentaryMembershipExpiresAt as string) > new Date();
+
+  const isEligibleForFreeYear = (coach: Coach) =>
+    Boolean(coach.isInvitedCoach || coach.accessType === 'invited_trial');
+
+  const loadInvites = async () => {
+    try {
+      setLoadingInvites(true);
+      const res = await apiClient.getCoachInvites();
+      if (res.success) {
+        setInvitesList(res.data || []);
+      }
+    } catch (err) {
+      console.error('Error loading coach invites:', err);
+    } finally {
+      setLoadingInvites(false);
+    }
+  };
+
+  const handleOpenInviteModal = () => {
+    setInviteModalOpen(true);
+    setGeneratedInviteLink(null);
+    setInviteLabel('');
+    void loadInvites();
+  };
+
+  const handleGenerateInvite = async () => {
+    if (generatingInvite) return;
+    try {
+      setGeneratingInvite(true);
+      const res = await apiClient.createCoachInvite(inviteLabel.trim() || undefined);
+      if (res.success && res.data?.link) {
+        setGeneratedInviteLink(res.data.link);
+        setInviteLabel('');
+        void loadInvites();
+        try {
+          await navigator.clipboard.writeText(res.data.link);
+          showToast(t('coaches.inviteCopied'), 'success');
+        } catch {
+          // Clipboard optional
+        }
+      }
+    } catch (err) {
+      showToast(translateApiError(err, t, 'coaches.grantYearError'), 'error');
+    } finally {
+      setGeneratingInvite(false);
+    }
+  };
+
+  const handleCopyInviteLink = async (link: string) => {
+    try {
+      await navigator.clipboard.writeText(link);
+      showToast(t('coaches.inviteCopied'), 'success');
+    } catch {
+      showToast(t('coaches.inviteCopied'), 'info');
+    }
+  };
+
+  const handleRevokeInvite = async (inviteId: string) => {
+    if (revokingInviteId) return;
+    try {
+      setRevokingInviteId(inviteId);
+      await apiClient.revokeCoachInvite(inviteId);
+      setInvitesList((prev) =>
+        prev.map((item) =>
+          item.id === inviteId ? { ...item, status: 'revoked' } : item
+        )
+      );
+      showToast(t('coaches.inviteRevoked'), 'success');
+    } catch (err) {
+      showToast(translateApiError(err, t, 'coaches.deleteError'), 'error');
+    } finally {
+      setRevokingInviteId(null);
+    }
+  };
+
+  const handleGrantFreeYear = async (coach: Coach, e?: React.MouseEvent) => {
+    e?.stopPropagation();
+    if (grantingCoachId) return;
+
+    if (
+      !window.confirm(
+        t('coaches.grantYearConfirm', {
+          firstName: coach.firstName,
+          lastName: coach.lastName,
+          email: coach.email,
+        })
+      )
+    ) {
+      return;
+    }
+
+    try {
+      setGrantingCoachId(coach.id);
+      const res = await apiClient.grantCoachFreeMembership(coach.id);
+      if (res.success && res.data) {
+        const updatedPatch: Partial<Coach> = {
+          accessType: res.data.accessType,
+          subscriptionStatus: res.data.subscriptionStatus,
+          trialStatus: res.data.trialStatus,
+          isActive: res.data.isActive,
+          isSuspended: res.data.isSuspended,
+          complimentaryMembershipGrantedAt: res.data.complimentaryMembershipGrantedAt,
+          complimentaryMembershipExpiresAt: res.data.complimentaryMembershipExpiresAt,
+        };
+        setCoaches((prev) =>
+          prev.map((c) => (c.id === coach.id ? { ...c, ...updatedPatch } : c))
+        );
+        if (selectedCoach?.id === coach.id) {
+          setSelectedCoach((prev) => (prev ? { ...prev, ...updatedPatch } : null));
+        }
+        showToast(
+          t('coaches.grantYearSuccess', {
+            firstName: coach.firstName,
+            lastName: coach.lastName,
+            date: formatShortDate(res.data.complimentaryMembershipExpiresAt),
+          }),
+          'success'
+        );
+      }
+    } catch (err) {
+      showToast(translateApiError(err, t, 'coaches.grantYearError'), 'error');
+    } finally {
+      setGrantingCoachId(null);
+    }
+  };
+
   const handleDeleteCoach = async (coach: Coach, e: React.MouseEvent) => {
     e.stopPropagation();
     if (deletingCoach) return;
@@ -185,7 +351,20 @@ export default function CoachesPage() {
               </div>
             </div>
 
-            <div className="flex justify-end">
+            <div className="flex flex-wrap items-center justify-end gap-3">
+              {userRole === 'admin' && (
+                <button
+                  type="button"
+                  onClick={handleOpenInviteModal}
+                  className="inline-flex items-center gap-2 px-4 py-3 rounded-xl bg-gradient-to-r from-[#005B8C] to-sky-600 hover:from-[#004870] hover:to-sky-700 text-white text-sm font-bold shadow-md transition cursor-pointer"
+                >
+                  <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+                  </svg>
+                  <span>{t('coaches.inviteBtn')}</span>
+                </button>
+              )}
+
               <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-xl p-4 border border-orange-200 shadow-sm min-w-[200px]">
                 <div className="text-lg text-gray-700">
                   {t('coaches.totalLabel')} <span className="font-bold text-orange-600 text-xl">{coaches.length}</span>
@@ -377,14 +556,43 @@ export default function CoachesPage() {
                         </>
                       )}
                     </div>
-                    {/* Indicador de estado inactivo/suspendido */}
-                    {(!coach.isActive || coach.isSuspended) && coach.role !== 'admin' && (
-                      <div className="mt-2">
-                        <span className={`inline-block px-2 py-0.5 rounded-full text-xs font-medium ${
-                          coach.isSuspended ? 'bg-amber-100 text-amber-700' : 'bg-red-100 text-red-700'
-                        }`}>
-                          {coach.isSuspended ? t('coaches.statusSuspended') : t('coaches.statusInactive')}
-                        </span>
+                    {/* Indicadores de tipo de acceso (Coach de prueba / Membresía gratuita 1 año) */}
+                    {coach.role !== 'admin' && (
+                      <div className="mt-2 flex flex-col items-center gap-1.5">
+                        {hasActiveComplimentary(coach) && (
+                          <span className="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
+                            {t('coaches.badgeComplimentary', {
+                              date: formatShortDate(coach.complimentaryMembershipExpiresAt),
+                            })}
+                          </span>
+                        )}
+                        {coach.accessType === 'invited_trial' && !hasActiveComplimentary(coach) && (
+                          <span className="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-100 text-indigo-800 border border-indigo-200">
+                            {t('coaches.badgeInvitedTrial')}
+                          </span>
+                        )}
+                        {(!coach.isActive || coach.isSuspended) && (
+                          <span className={`inline-block px-2 py-0.5 rounded-full text-xs font-medium ${
+                            coach.isSuspended ? 'bg-amber-100 text-amber-700' : 'bg-red-100 text-red-700'
+                          }`}>
+                            {coach.isSuspended ? t('coaches.statusSuspended') : t('coaches.statusInactive')}
+                          </span>
+                        )}
+
+                        {userRole === 'admin' && isEligibleForFreeYear(coach) && (
+                          <button
+                            type="button"
+                            disabled={grantingCoachId === coach.id}
+                            onClick={(e) => void handleGrantFreeYear(coach, e)}
+                            className="mt-1.5 w-full py-1.5 px-2.5 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs transition disabled:opacity-50 cursor-pointer"
+                          >
+                            {grantingCoachId === coach.id
+                              ? '...'
+                              : hasActiveComplimentary(coach)
+                                ? t('coaches.grantYearRenewBtn')
+                                : t('coaches.grantYearBtn')}
+                          </button>
+                        )}
                       </div>
                     )}
                   </div>
@@ -504,28 +712,220 @@ export default function CoachesPage() {
                         </>
                       )}
                     </div>
-                    {/* Suscripción / Trial */}
+                    {/* Suscripción / Trial / Membresía gratuita */}
                     <div className="flex items-center">
                       <span className="text-lg mr-3">
-                        {selectedCoach.subscriptionStatus === 'active' ? '✅' : selectedCoach.trialStatus === 'active' ? '🆓' : selectedCoach.trialStatus === 'expired' ? '⏰' : '—'}
+                        {hasActiveComplimentary(selectedCoach)
+                          ? '🎁'
+                          : selectedCoach.accessType === 'invited_trial'
+                            ? '🧪'
+                            : selectedCoach.subscriptionStatus === 'active'
+                              ? '✅'
+                              : selectedCoach.trialStatus === 'active'
+                                ? '🆓'
+                                : selectedCoach.trialStatus === 'expired'
+                                  ? '⏰'
+                                  : '—'}
                       </span>
                       <div>
                         <p className="text-xs text-gray-400">{t('coaches.modalSubscription')}</p>
                         <p className="text-gray-800">
-                          {selectedCoach.subscriptionStatus === 'active' ? t('coaches.subscriptionActive') :
-                           selectedCoach.trialStatus === 'active' ? t('coaches.subscriptionTrial') :
-                           selectedCoach.trialStatus === 'expired' ? t('coaches.subscriptionExpired') :
-                           selectedCoach.trialStatus === 'converted' ? t('coaches.subscriptionConverted') : t('coaches.subscriptionNone')}
+                          {hasActiveComplimentary(selectedCoach)
+                            ? `${t('coaches.grantYearModalLabel')} · ${t('coaches.grantYearUntil', {
+                                date: formatShortDate(selectedCoach.complimentaryMembershipExpiresAt),
+                              })}`
+                            : selectedCoach.accessType === 'invited_trial'
+                              ? t('coaches.badgeInvitedTrial')
+                              : selectedCoach.subscriptionStatus === 'active'
+                                ? t('coaches.subscriptionActive')
+                                : selectedCoach.trialStatus === 'active'
+                                  ? t('coaches.subscriptionTrial')
+                                  : selectedCoach.trialStatus === 'expired'
+                                    ? t('coaches.subscriptionExpired')
+                                    : selectedCoach.trialStatus === 'converted'
+                                      ? t('coaches.subscriptionConverted')
+                                      : t('coaches.subscriptionNone')}
                         </p>
                       </div>
                     </div>
                   </>
                 )}
               </div>
-              <div className="px-6 pb-6">
+              <div className="px-6 pb-6 space-y-2.5">
+                {userRole === 'admin' &&
+                  selectedCoach.role !== 'admin' &&
+                  isEligibleForFreeYear(selectedCoach) && (
+                  <button
+                    type="button"
+                    disabled={grantingCoachId === selectedCoach.id}
+                    onClick={() => void handleGrantFreeYear(selectedCoach)}
+                    className="w-full py-2.5 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition font-bold text-sm disabled:opacity-50 cursor-pointer"
+                  >
+                    {grantingCoachId === selectedCoach.id
+                      ? '...'
+                      : hasActiveComplimentary(selectedCoach)
+                        ? t('coaches.grantYearRenewBtn')
+                        : t('coaches.grantYearBtn')}
+                  </button>
+                )}
                 <button
                   onClick={() => setSelectedCoach(null)}
                   className="w-full py-2.5 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition font-medium"
+                >
+                  {t('coaches.closeButton')}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Modal de Enlace de 1 Solo Uso para Coach de Prueba */}
+        {inviteModalOpen && (
+          <div
+            className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4"
+            onClick={() => setInviteModalOpen(false)}
+          >
+            <div
+              className="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="bg-gradient-to-r from-[#00426A] to-[#005B8C] p-6 text-white">
+                <h2 className="text-xl font-extrabold">{t('coaches.inviteModalTitle')}</h2>
+                <p className="text-xs sm:text-sm text-sky-100 mt-1.5 leading-relaxed">
+                  {t('coaches.inviteModalSubtitle')}
+                </p>
+              </div>
+
+              <div className="p-6 space-y-5">
+                <div className="space-y-3">
+                  <input
+                    type="text"
+                    maxLength={80}
+                    value={inviteLabel}
+                    onChange={(e) => setInviteLabel(e.target.value)}
+                    placeholder={t('coaches.inviteLabelPlaceholder')}
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm text-gray-800 focus:ring-2 focus:ring-[#005B8C] focus:border-[#005B8C]"
+                  />
+
+                  <button
+                    type="button"
+                    disabled={generatingInvite}
+                    onClick={() => void handleGenerateInvite()}
+                    className="w-full py-2.5 px-4 rounded-xl bg-[#005B8C] hover:bg-[#004870] text-white font-bold text-sm transition cursor-pointer disabled:opacity-50"
+                  >
+                    {generatingInvite
+                      ? t('coaches.inviteGenerating')
+                      : t('coaches.inviteGenerateBtn')}
+                  </button>
+                </div>
+
+                {generatedInviteLink && (
+                  <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-4 space-y-2.5">
+                    <p className="text-xs font-bold text-emerald-900">
+                      {t('coaches.inviteWarning')}
+                    </p>
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="text"
+                        readOnly
+                        value={generatedInviteLink}
+                        className="flex-1 px-3 py-2 rounded-lg bg-white border border-emerald-300 text-xs text-gray-800 font-mono"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => void handleCopyInviteLink(generatedInviteLink)}
+                        className="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shrink-0 cursor-pointer"
+                      >
+                        {t('coaches.inviteCopyBtn')}
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                <div className="border-t border-gray-100 pt-4 space-y-2.5">
+                  <h3 className="text-xs font-extrabold uppercase tracking-wider text-gray-500">
+                    {t('coaches.inviteRecentTitle')}
+                  </h3>
+
+                  {loadingInvites ? (
+                    <p className="text-xs text-gray-400">{t('coaches.loadingSpinnerLabel')}</p>
+                  ) : invitesList.length === 0 ? (
+                    <p className="text-xs text-gray-500">{t('coaches.inviteNoRecent')}</p>
+                  ) : (
+                    <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                      {invitesList.map((inv) => {
+                        const statusMap: Record<
+                          CoachInviteItem['status'],
+                          { label: string; cls: string }
+                        > = {
+                          active: {
+                            label: t('coaches.inviteStatusActive'),
+                            cls: 'bg-emerald-100 text-emerald-800',
+                          },
+                          in_use: {
+                            label: t('coaches.inviteStatusInUse'),
+                            cls: 'bg-amber-100 text-amber-800',
+                          },
+                          used: {
+                            label: t('coaches.inviteStatusUsed'),
+                            cls: 'bg-sky-100 text-sky-800',
+                          },
+                          abandoned: {
+                            label: t('coaches.inviteStatusAbandoned'),
+                            cls: 'bg-rose-100 text-rose-800',
+                          },
+                          revoked: {
+                            label: t('coaches.inviteStatusRevoked'),
+                            cls: 'bg-gray-200 text-gray-700',
+                          },
+                          expired: {
+                            label: t('coaches.inviteStatusExpired'),
+                            cls: 'bg-gray-100 text-gray-600',
+                          },
+                        };
+                        const st = statusMap[inv.status] || statusMap.expired;
+
+                        return (
+                          <div
+                            key={inv.id}
+                            className="flex items-center justify-between gap-2 rounded-xl border border-gray-200 px-3 py-2 text-xs"
+                          >
+                            <div className="min-w-0">
+                              <p className="font-semibold text-gray-800 truncate">
+                                {inv.label || formatShortDate(inv.createdAt)}
+                              </p>
+                              <p className="text-[11px] text-gray-400">
+                                {formatShortDate(inv.createdAt)}
+                              </p>
+                            </div>
+                            <div className="flex items-center gap-2 shrink-0">
+                              <span
+                                className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${st.cls}`}
+                              >
+                                {st.label}
+                              </span>
+                              {(inv.status === 'active' || inv.status === 'in_use') && (
+                                <button
+                                  type="button"
+                                  disabled={revokingInviteId === inv.id}
+                                  onClick={() => void handleRevokeInvite(inv.id)}
+                                  className="px-2 py-0.5 rounded-md bg-red-50 hover:bg-red-100 text-red-700 font-bold text-[11px] cursor-pointer disabled:opacity-50"
+                                >
+                                  {t('coaches.inviteRevokeBtn')}
+                                </button>
+                              )}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setInviteModalOpen(false)}
+                  className="w-full py-2.5 bg-gray-100 text-gray-700 rounded-xl hover:bg-gray-200 transition font-semibold text-sm cursor-pointer"
                 >
                   {t('coaches.closeButton')}
                 </button>

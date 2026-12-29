@@ -101,6 +101,22 @@ async function loginHandler(request: NextRequest) {
       extra.trialExpired = true;
     }
 
+    if (
+      coach.accessType === 'complimentary' &&
+      coach.complimentaryMembershipExpiresAt &&
+      new Date() > new Date(coach.complimentaryMembershipExpiresAt) &&
+      !coach.subscriptionId
+    ) {
+      if (coach.subscriptionStatus === 'active' || coach.isActive) {
+        coach.subscriptionStatus = 'canceled';
+        coach.isActive = false;
+        await coach.save();
+      }
+      blockers.length = 0;
+      blockers.push('Tu membresía gratuita de 1 año ha expirado. Contacta al administrador o suscríbete para continuar.');
+      extra.complimentaryExpired = true;
+    }
+
     if (blockers.length > 0) {
       const statusCode = 403;
 
@@ -120,7 +136,7 @@ async function loginHandler(request: NextRequest) {
       return NextResponse.json(
         {
           success: false,
-          message: extra.trialExpired
+          message: extra.trialExpired || extra.complimentaryExpired
             ? blockers[0]
             : `Debes ${blockers.join(' y ')} antes de iniciar sesión.`,
           ...extra,

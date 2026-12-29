@@ -16,7 +16,7 @@ import PostCta from '@/components/blog/PostCta';
 import PageViewTracker from '@/components/blog/PageViewTracker';
 import CommentsSection from '@/components/blog/CommentsSection';
 import { apiClient, type BlogPost, type BlogAuthor, type BlogComment } from '@/lib/api';
-import { langFromAcceptLanguage, langFromCookie, langFromQuery, formatDate } from '@/lib/utils';
+import { langFromCookie, langFromQuery, formatDate } from '@/lib/utils';
 import {
   absoluteUrl,
   buildAlternates,
@@ -37,11 +37,13 @@ interface Props {
 }
 
 export const getServerSideProps: GetServerSideProps<Props> = async ({ params, req, query }) => {
-  // Idioma: ?lang=XX (SEO/URL) → cookie de preferencia → Accept-Language
+  // Idioma: ?lang=XX (SEO/URL) → cookie de preferencia → español por defecto ('es').
+  // Garantiza que Googlebot (sin cookie y con Accept-Language: en-US) vea contenido y
+  // etiqueta canonical coherentes con la URL solicitada (/post/slug = es, ?lang=XX = XX).
   const lang =
     langFromQuery(query.lang) ??
     langFromCookie(req.headers.cookie) ??
-    langFromAcceptLanguage(req.headers['accept-language']);
+    'es';
   const slug = typeof params?.slug === 'string' ? params.slug : '';
 
   if (!slug) return { notFound: true };
@@ -137,6 +139,7 @@ const PostPage: React.FC<Props> = ({ post, lang, author, related, comments }) =>
         <title>{`${post.title} | NelHealthCoach`}</title>
         <meta name="application-name" content="NelHealthCoach" />
         <meta name="description" content={description} />
+        <meta name="robots" content="index, follow" />
         <link rel="canonical" href={canonical} />
 
         {/* hreflang: una URL por idioma + x-default */}

@@ -10,7 +10,7 @@ import {
   type HelpCategoryId,
 } from '@/lib/helpContent';
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.nelhealthcoach.com';
+import { SITE_URL } from '../lib/siteUrl';
 const DASHBOARD_URL =
   process.env.NEXT_PUBLIC_DASHBOARD_URL ||
   (process.env.NODE_ENV === 'production' ? 'https://app.nelhealthcoach.com' : 'http://localhost:3002');

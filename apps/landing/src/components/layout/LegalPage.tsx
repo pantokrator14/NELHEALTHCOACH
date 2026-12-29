@@ -8,7 +8,7 @@ import { useTranslation } from 'react-i18next';
 import '../../lib/i18n';
 import { legalContent, normalizeLegalLang, backLabels, type LegalPageKey } from '../../lib/legalContent';
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.nelhealthcoach.com';
+import { buildCanonicalUrl } from '../../lib/siteUrl';
 
 interface LegalPageProps {
   pageKey: LegalPageKey;
@@ -25,7 +25,7 @@ const LegalPage: React.FC<LegalPageProps> = ({ pageKey }) => {
   const router = useRouter();
   const { i18n } = useTranslation();
   const doc = legalContent[normalizeLegalLang(i18n.language)][pageKey];
-  const canonicalUrl = `${SITE_URL}${router.asPath ? router.asPath.split('?')[0] : ''}`;
+  const canonicalUrl = buildCanonicalUrl(router.asPath);
 
   return (
     <div>

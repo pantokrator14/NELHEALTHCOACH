@@ -1692,6 +1692,116 @@ export const apiClient = {
     return response.json();
   },
 
+  async grantCoachFreeMembership(id: string) {
+    const response = await fetch(`${API_BASE_URL}/api/coaches/${id}/grant-membership`, {
+      method: 'POST',
+      headers: getAuthHeaders(),
+    });
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      throw apiError(errorData, 'Error al conceder membresía gratuita');
+    }
+    return response.json();
+  },
+
+  async getCoachInvites() {
+    const response = await fetch(`${API_BASE_URL}/api/coaches/invite`, {
+      headers: getAuthHeaders(),
+    });
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      throw apiError(errorData, 'Error al obtener invitaciones');
+    }
+    return response.json();
+  },
+
+  async createCoachInvite(label?: string, expiresInDays?: number) {
+    const response = await fetch(`${API_BASE_URL}/api/coaches/invite`, {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body: JSON.stringify({
+        ...(label ? { label } : {}),
+        ...(expiresInDays ? { expiresInDays } : {}),
+      }),
+    });
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      throw apiError(errorData, 'Error al generar enlace de invitación');
+    }
+    return response.json();
+  },
+
+  async revokeCoachInvite(id: string) {
+    const response = await fetch(`${API_BASE_URL}/api/coaches/invite/${id}`, {
+      method: 'DELETE',
+      headers: getAuthHeaders(),
+    });
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      throw apiError(errorData, 'Error al revocar invitación');
+    }
+    return response.json();
+  },
+
+  async validateCoachInvite(token: string) {
+    const response = await fetch(`${API_BASE_URL}/api/coaches/invite/validate`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token }),
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      const err = apiError(data, 'Este enlace de invitación ha caducado o no es válido') as Error & { status?: number };
+      err.status = response.status;
+      throw err;
+    }
+    return data;
+  },
+
+  async abandonCoachInvite(token: string, sessionNonce: string) {
+    try {
+      await fetch(`${API_BASE_URL}/api/coaches/invite/abandon`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token, sessionNonce }),
+        keepalive: true,
+      });
+    } catch {
+      // Best-effort abandon
+    }
+  },
+
+  async registerWithCoachInvite(payload: {
+    token: string;
+    sessionNonce: string;
+    firstName: string;
+    lastName: string;
+    email: string;
+    phone: string;
+    password: string;
+    professionalTitle?: string;
+    specialties?: string[];
+    yearsOfExperience?: number;
+    bio?: string;
+    timezone?: string;
+    profilePhoto?: string;
+    contractAccepted?: boolean;
+    contractVersion?: string;
+  }) {
+    const response = await fetch(`${API_BASE_URL}/api/coaches/invite/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      const err = apiError(data, 'Error al registrar cuenta de prueba') as Error & { status?: number };
+      err.status = response.status;
+      throw err;
+    }
+    return data;
+  },
+
   // ─── Stripe Connect ───
 
   async createConnectAccount() {

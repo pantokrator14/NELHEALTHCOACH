@@ -313,7 +313,7 @@ check('sitemap: escapa slugs', buildSitemapXml([{ slug: 'a&b' }]).includes('a&am
 section('8. Enlaces a la landing');
 
 check('LANDING_URL sin slash final', !LANDING_URL.endsWith('/'));
-check('landing URL por defecto es la landing de producción', LANDING_URL === 'https://nelhealthcoach.com', LANDING_URL);
+check('landing URL por defecto es la landing canónica de producción', LANDING_URL === 'https://www.nelhealthcoach.com', LANDING_URL);
 check(
   'home landing: en es no agrega ?lang',
   landingHomeUrl('https://nelhealthcoach.com/', 'es') === 'https://nelhealthcoach.com',
