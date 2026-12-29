@@ -9,7 +9,7 @@ import BookSection from '@/components/sections/BookSection';
 // import TestimonialsSection from '@/components/sections/TestimonialsSection';
 import ContactFormSection from '@/components/sections/ContactFormSection';
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.nelhealthcoach.com';
+import { SITE_URL, buildCanonicalUrl } from '../lib/siteUrl';
 
 const schemaData = {
   '@context': 'https://schema.org',
@@ -92,13 +92,14 @@ export default function Home() {
   const title = 'NelHealthCoach | Salud Ancestral, Ritmos Circadianos y Longevidad';
   const description = 'Plataforma de coaching de salud integral y longevidad basada en hábitos ancestrales, ritmos circadianos, luz solar, grounding y nutrición evolutiva con Manuel Martínez.';
   const shareImage = `${SITE_URL}/images/hero/hero4.jpg`;
-  const canonicalUrl = `${SITE_URL}${router.asPath ? router.asPath.split('?')[0] : ''}`;
+  const canonicalUrl = buildCanonicalUrl(router.asPath);
 
   return (
     <>
       <Head>
         <title>{title}</title>
         <meta name="description" content={description} />
+        <meta name="robots" content="index, follow" />
         <meta name="application-name" content="NelHealthCoach" />
         <link rel="canonical" href={canonicalUrl} />
 

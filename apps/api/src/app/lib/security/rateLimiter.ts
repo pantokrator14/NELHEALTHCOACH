@@ -38,6 +38,11 @@ const PATH_CONFIGS: Readonly<Record<string, Readonly<RateLimitConfig>>> = {
   // Biblioteca circadiana (Plan 2 y Plan 3): PDF antes que el prefijo general
   '/api/circadian/checklist-pdf': { windowSeconds: 60, maxRequests: 15 },
   '/api/circadian': { windowSeconds: 10, maxRequests: 30 },
+  // Invitaciones de un solo uso para coaches de prueba
+  '/api/coaches/invite/validate': { windowSeconds: 60, maxRequests: 15 },
+  '/api/coaches/invite/abandon': { windowSeconds: 60, maxRequests: 15 },
+  '/api/coaches/invite/register': { windowSeconds: 60, maxRequests: 10 },
+  '/api/coaches/invite': { windowSeconds: 60, maxRequests: 30 },
   // IMPORTANTE: el orden importa (la primera coincidencia gana), por eso el
   // prefijo más específico de comentarios va ANTES que '/api/blog'.
   '/api/blog/comments': { windowSeconds: 60, maxRequests: 10 },
@@ -49,7 +54,7 @@ const PATH_CONFIGS: Readonly<Record<string, Readonly<RateLimitConfig>>> = {
 // permitirlo: son rutas de autenticación, el objetivo principal de brute force
 // y abuso. Como toda operación de auth necesita la BD de todos modos para
 // funcionar, bloquear no degrada nada que ya estaría funcionando.
-const FAIL_CLOSED_PATHS: readonly string[] = ['/api/auth/'];
+const FAIL_CLOSED_PATHS: readonly string[] = ['/api/auth/', '/api/coaches/invite/'];
 
 /** Mensaje uniforme de servicio no disponible (SEC-13) — el frontend lo usa
  *  para mostrar el toast de warning. No cambiar sin actualizar el frontend. */

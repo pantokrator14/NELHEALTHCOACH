@@ -2,7 +2,7 @@
 // Biblioteca Avanzada de Biología Circadiana — Unidad Didáctica + Habit Tracker Diario + PDF Interactivo.
 // Acceso exclusivo: Clientes activos de Plan 2 y Plan 3 (y Asesores/Admin en modo referencia).
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Head from 'next/head';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
@@ -24,6 +24,7 @@ import {
 import {
   CIRCADIAN_BUNDLES,
   resolveCircadianLocale,
+  type CircadianBlockKey,
   type CircadianLessonKey,
   type CircadianSectionCard,
 } from '@/lib/circadianContent';
@@ -97,6 +98,101 @@ const ACCENT_STYLES: Record<
     stepDot: 'bg-rose-600',
   },
 };
+
+function resolveCurrentCircadianBlock(timeZone?: string): {
+  blockId: CircadianBlockKey;
+  isActiveNow: boolean;
+  localTimeLabel: string;
+} {
+  const now = new Date();
+  let hour = now.getHours();
+  let minute = now.getMinutes();
+  try {
+    const parts = new Intl.DateTimeFormat('en-US', {
+      timeZone: timeZone || undefined,
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    }).formatToParts(now);
+    const hPart = parts.find((p) => p.type === 'hour')?.value;
+    const mPart = parts.find((p) => p.type === 'minute')?.value;
+    if (hPart !== undefined && mPart !== undefined) {
+      hour = Number(hPart) % 24;
+      minute = Number(mPart);
+    }
+  } catch {
+    // Fallback to device local clock
+  }
+
+  const totalMin = hour * 60 + minute;
+  const localTimeLabel = `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
+
+  if (totalMin >= 6 * 60 && totalMin < 10 * 60) {
+    return { blockId: 'morning', isActiveNow: true, localTimeLabel };
+  }
+  if (totalMin >= 10 * 60 && totalMin < 12 * 60) {
+    return { blockId: 'midday', isActiveNow: false, localTimeLabel };
+  }
+  if (totalMin >= 12 * 60 && totalMin < 17 * 60) {
+    return { blockId: 'midday', isActiveNow: true, localTimeLabel };
+  }
+  if (totalMin >= 17 * 60 && totalMin < 17 * 60 + 30) {
+    return { blockId: 'sunset', isActiveNow: false, localTimeLabel };
+  }
+  if (totalMin >= 17 * 60 + 30 && totalMin < 19 * 60 + 30) {
+    return { blockId: 'sunset', isActiveNow: true, localTimeLabel };
+  }
+  if (totalMin >= 19 * 60 + 30 && totalMin < 20 * 60) {
+    return { blockId: 'night', isActiveNow: false, localTimeLabel };
+  }
+  return { blockId: 'night', isActiveNow: true, localTimeLabel };
+}
+
+function ClinicalNoteCallout({
+  title,
+  text,
+  tone = 'amber',
+}: {
+  title: string;
+  text: string;
+  tone?: 'amber' | 'rose';
+}) {
+  const styles =
+    tone === 'rose'
+      ? {
+          wrap: 'bg-gradient-to-r from-rose-50 via-amber-50/60 to-white border-rose-200 border-l-rose-500',
+          icon: 'bg-rose-600 text-white',
+          title: 'text-rose-900',
+          text: 'text-rose-950/90',
+        }
+      : {
+          wrap: 'bg-gradient-to-r from-amber-50 via-orange-50/60 to-white border-amber-200 border-l-amber-500',
+          icon: 'bg-amber-500 text-white',
+          title: 'text-amber-900',
+          text: 'text-amber-950/90',
+        };
+
+  return (
+    <aside
+      className={`rounded-xl border border-l-4 p-4 sm:p-5 flex items-start gap-3.5 shadow-xs ${styles.wrap}`}
+    >
+      <span
+        className={`mt-0.5 w-7 h-7 rounded-lg flex items-center justify-center shrink-0 font-extrabold text-xs ${styles.icon}`}
+        aria-hidden="true"
+      >
+        !
+      </span>
+      <div className="space-y-1">
+        <h4 className={`text-xs sm:text-sm font-extrabold uppercase tracking-wide ${styles.title}`}>
+          {title}
+        </h4>
+        <p className={`text-xs sm:text-sm leading-relaxed font-medium ${styles.text}`}>
+          {text}
+        </p>
+      </div>
+    </aside>
+  );
+}
 
 function SectionCardView({ card }: { card: CircadianSectionCard }) {
   const st = ACCENT_STYLES[card.accent];
@@ -175,6 +271,14 @@ function SectionCardView({ card }: { card: CircadianSectionCard }) {
             </ul>
           </div>
         )}
+
+        {card.practicalNote && (
+          <ClinicalNoteCallout
+            title={card.practicalNote.title}
+            text={card.practicalNote.text}
+            tone="amber"
+          />
+        )}
       </div>
     </article>
   );
@@ -195,6 +299,45 @@ export default function CircadianBiologyLibraryPage() {
   const [selectedDateKey, setSelectedDateKey] = useState<string | null>(null);
   const [savingKey, setSavingKey] = useState<string | null>(null);
   const [downloadingPdf, setDownloadingPdf] = useState(false);
+  const [highlightedBlock, setHighlightedBlock] = useState<CircadianBlockKey | null>(null);
+  const lessonStartRef = useRef<HTMLDivElement>(null);
+
+  const scrollToLessonTop = useCallback((targetBlockId?: CircadianBlockKey) => {
+    requestAnimationFrame(() => {
+      if (targetBlockId) {
+        const blockEl = document.getElementById(`circadian-block-${targetBlockId}`);
+        if (blockEl) {
+          blockEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          return;
+        }
+      }
+      const mainScroll = document.getElementById('dashboard-main-scroll');
+      if (lessonStartRef.current && mainScroll) {
+        const containerRect = mainScroll.getBoundingClientRect();
+        const targetRect = lessonStartRef.current.getBoundingClientRect();
+        const nextTop = Math.max(0, mainScroll.scrollTop + (targetRect.top - containerRect.top) - 16);
+        mainScroll.scrollTo({ top: nextTop, behavior: 'smooth' });
+      } else if (mainScroll) {
+        mainScroll.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  }, []);
+
+  const navigateLesson = useCallback(
+    (lessonId: CircadianLessonKey, targetBlockId?: CircadianBlockKey) => {
+      setSelectedLesson(lessonId);
+      if (targetBlockId) {
+        setHighlightedBlock(targetBlockId);
+        setTimeout(() => scrollToLessonTop(targetBlockId), 60);
+        setTimeout(() => setHighlightedBlock(null), 2600);
+      } else {
+        setHighlightedBlock(null);
+        scrollToLessonTop();
+      }
+    },
+    [scrollToLessonTop]
+  );
 
   const activeLesson: CircadianLessonKey = useMemo(() => {
     if (selectedLesson) return selectedLesson;
@@ -254,6 +397,25 @@ export default function CircadianBiologyLibraryPage() {
   const checkedItemsSet = useMemo(
     () => new Set<string>(selectedDayRecord?.completedItems || []),
     [selectedDayRecord?.completedItems]
+  );
+
+  const todayItemsSet = useMemo(() => {
+    const todayRecord = progress?.recentDays.find(
+      (d) => d.dateKey === progress.todayDateKey
+    );
+    return new Set<string>(todayRecord?.completedItems || []);
+  }, [progress]);
+
+  const liveBlockMeta = useMemo(
+    () => resolveCurrentCircadianBlock(progress?.clientTimezone),
+    [progress?.clientTimezone]
+  );
+
+  const liveBlockContent = useMemo(
+    () =>
+      bundle.mod5.blocks.find((b) => b.id === liveBlockMeta.blockId) ||
+      bundle.mod5.blocks[0],
+    [bundle.mod5.blocks, liveBlockMeta.blockId]
   );
 
   const handleMutation = async (payload: CircadianMutationPayload, lockKey: string) => {
@@ -433,6 +595,94 @@ export default function CircadianBiologyLibraryPage() {
           </div>
         </section>
 
+        {/* WIDGET EN VIVO: TU BLOQUE BIOLÓGICO AHORA */}
+        {liveBlockContent && (
+          <section className="rounded-2xl bg-white border border-sky-200/80 shadow-sm p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+            <div className="space-y-1.5 min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-sky-100 text-[#005B8C] text-[11px] font-extrabold uppercase tracking-wide">
+                  <span
+                    className={`w-2 h-2 rounded-full ${
+                      liveBlockMeta.isActiveNow ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500'
+                    }`}
+                  />
+                  <span>{bundle.ui.liveBlockEyebrow}</span>
+                </span>
+                <span
+                  className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${
+                    liveBlockMeta.isActiveNow
+                      ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                      : 'bg-amber-50 text-amber-800 border-amber-200'
+                  }`}
+                >
+                  {liveBlockMeta.isActiveNow
+                    ? bundle.ui.liveBlockNowBadge
+                    : bundle.ui.liveBlockNextBadge}{' '}
+                  · {liveBlockMeta.localTimeLabel}
+                </span>
+              </div>
+
+              <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+                <h2 className="text-base sm:text-lg font-extrabold text-gray-900">
+                  {liveBlockContent.title}
+                </h2>
+                <span className="text-xs font-bold text-gray-500">
+                  ({liveBlockContent.hours})
+                </span>
+              </div>
+
+              <div className="flex flex-wrap gap-1.5 pt-0.5">
+                {liveBlockContent.milestones.map((ms, idx) => (
+                  <span
+                    key={idx}
+                    className="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700"
+                  >
+                    • {ms}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            <div className="flex flex-col sm:flex-row lg:flex-col items-stretch sm:items-center lg:items-end gap-2.5 shrink-0">
+              {!progress.isCoachPreview && (
+                <div className="w-full sm:w-48">
+                  {(() => {
+                    const doneNow = liveBlockContent.items.filter((it) =>
+                      todayItemsSet.has(it.id)
+                    ).length;
+                    const totalNow = liveBlockContent.items.length;
+                    const pctNow = Math.round((doneNow / Math.max(1, totalNow)) * 100);
+                    return (
+                      <div>
+                        <p className="text-[11px] font-bold text-gray-600 lg:text-right">
+                          {bundle.ui.liveBlockProgressLabel(doneNow, totalNow)}
+                        </p>
+                        <div className="mt-1 h-1.5 w-full rounded-full bg-gray-200 overflow-hidden">
+                          <div
+                            className={`h-full rounded-full transition-all duration-300 ${
+                              pctNow === 100 ? 'bg-emerald-500' : 'bg-[#005B8C]'
+                            }`}
+                            style={{ width: `${pctNow}%` }}
+                          />
+                        </div>
+                      </div>
+                    );
+                  })()}
+                </div>
+              )}
+
+              <button
+                type="button"
+                onClick={() => navigateLesson('mod5', liveBlockContent.id)}
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white text-xs font-extrabold shadow-xs transition cursor-pointer"
+              >
+                <span>{bundle.ui.liveBlockActionBtn}</span>
+                <span aria-hidden="true">→</span>
+              </button>
+            </div>
+          </section>
+        )}
+
         {/* PESTAÑAS NAVEGABLES DE LAS 6 LECCIONES */}
         <nav
           aria-label="Circadian Modules"
@@ -449,7 +699,7 @@ export default function CircadianBiologyLibraryPage() {
                 <button
                   key={lessonId}
                   type="button"
-                  onClick={() => setSelectedLesson(lessonId)}
+                  onClick={() => navigateLesson(lessonId)}
                   className={`px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-2 cursor-pointer ${
                     isSelected
                       ? isTracker
@@ -486,7 +736,10 @@ export default function CircadianBiologyLibraryPage() {
         </nav>
 
         {/* CABECERA DE LA LECCIÓN ACTIVA */}
-        <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div
+          ref={lessonStartRef}
+          className="bg-white rounded-2xl border border-gray-200 shadow-sm p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 scroll-mt-4"
+        >
           <div>
             <span className="text-xs font-bold uppercase tracking-wider text-[#005B8C]">
               {bundle.tabs[activeLesson].shortLabel}
@@ -665,6 +918,12 @@ export default function CircadianBiologyLibraryPage() {
                   </div>
                 ))}
               </div>
+
+              <ClinicalNoteCallout
+                title={bundle.mod2.clinicalNote.title}
+                text={bundle.mod2.clinicalNote.text}
+                tone="rose"
+              />
             </div>
           </div>
         )}
@@ -793,12 +1052,19 @@ export default function CircadianBiologyLibraryPage() {
                 ).length;
                 const allBlockDone = completedInBlock === block.items.length;
 
+                const isBlockHighlighted = highlightedBlock === block.id;
+
                 return (
                   <div
                     key={block.id}
-                    className={`rounded-2xl bg-white border ${
-                      allBlockDone ? 'border-emerald-300 ring-1 ring-emerald-200' : st.border
-                    } shadow-sm overflow-hidden flex flex-col`}
+                    id={`circadian-block-${block.id}`}
+                    className={`rounded-2xl bg-white border transition-all duration-300 ${
+                      isBlockHighlighted
+                        ? 'border-[#005B8C] ring-2 ring-sky-300 shadow-md'
+                        : allBlockDone
+                          ? 'border-emerald-300 ring-1 ring-emerald-200'
+                          : st.border
+                    } shadow-sm overflow-hidden flex flex-col scroll-mt-6`}
                   >
                     <div
                       className={`p-4 sm:p-5 bg-gradient-to-r ${st.headerBg} border-b border-gray-100 flex flex-wrap items-center justify-between gap-2`}
@@ -930,6 +1196,68 @@ export default function CircadianBiologyLibraryPage() {
           </div>
         )}
 
+        {/* PUENTE CON EL ECOSISTEMA NEL HEALTH COACH */}
+        <section className="rounded-2xl bg-gradient-to-br from-slate-50 via-sky-50/50 to-white border border-sky-200/80 p-5 sm:p-6 shadow-xs space-y-4">
+          <div>
+            <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#005B8C]">
+              {bundle.ui.ecosystemEyebrow}
+            </span>
+            <h3 className="text-base sm:text-lg font-extrabold text-gray-900 mt-0.5">
+              {bundle.ui.ecosystemTitle}
+            </h3>
+            <p className="text-xs sm:text-sm text-gray-600 mt-1 max-w-3xl leading-relaxed">
+              {bundle.ui.ecosystemSubtitle}
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <Link
+              href="/dashboard/recipes"
+              className="group rounded-xl bg-white border border-gray-200 hover:border-[#005B8C] p-4 shadow-2xs transition flex flex-col justify-between gap-2"
+            >
+              <div>
+                <p className="text-sm font-extrabold text-gray-900 group-hover:text-[#005B8C] transition">
+                  {bundle.ui.ecosystemRecipesTitle}
+                </p>
+                <p className="text-xs text-gray-600 mt-1 leading-relaxed">
+                  {bundle.ui.ecosystemRecipesDesc}
+                </p>
+              </div>
+              <span className="text-xs font-bold text-[#005B8C]">→</span>
+            </Link>
+
+            <Link
+              href="/dashboard/exercises"
+              className="group rounded-xl bg-white border border-gray-200 hover:border-[#005B8C] p-4 shadow-2xs transition flex flex-col justify-between gap-2"
+            >
+              <div>
+                <p className="text-sm font-extrabold text-gray-900 group-hover:text-[#005B8C] transition">
+                  {bundle.ui.ecosystemExercisesTitle}
+                </p>
+                <p className="text-xs text-gray-600 mt-1 leading-relaxed">
+                  {bundle.ui.ecosystemExercisesDesc}
+                </p>
+              </div>
+              <span className="text-xs font-bold text-[#005B8C]">→</span>
+            </Link>
+
+            <Link
+              href="/dashboard/scanner"
+              className="group rounded-xl bg-white border border-gray-200 hover:border-[#005B8C] p-4 shadow-2xs transition flex flex-col justify-between gap-2"
+            >
+              <div>
+                <p className="text-sm font-extrabold text-gray-900 group-hover:text-[#005B8C] transition">
+                  {bundle.ui.ecosystemScannerTitle}
+                </p>
+                <p className="text-xs text-gray-600 mt-1 leading-relaxed">
+                  {bundle.ui.ecosystemScannerDesc}
+                </p>
+              </div>
+              <span className="text-xs font-bold text-[#005B8C]">→</span>
+            </Link>
+          </div>
+        </section>
+
         {/* NAVEGACIÓN SECUENCIAL INFERIOR + LEMA DE MARCA */}
         <footer className="bg-white rounded-2xl border border-gray-200 p-5 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-sm">
           <div className="flex items-center gap-2 w-full sm:w-auto justify-between sm:justify-start">
@@ -938,8 +1266,7 @@ export default function CircadianBiologyLibraryPage() {
               disabled={activeLessonIndex <= 0}
               onClick={() => {
                 if (activeLessonIndex > 0) {
-                  setSelectedLesson(LESSON_ORDER[activeLessonIndex - 1]);
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                  navigateLesson(LESSON_ORDER[activeLessonIndex - 1]);
                 }
               }}
               className="px-4 py-2.5 rounded-xl border border-gray-300 text-xs sm:text-sm font-bold text-gray-700 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition"
@@ -952,8 +1279,7 @@ export default function CircadianBiologyLibraryPage() {
               disabled={activeLessonIndex >= LESSON_ORDER.length - 1}
               onClick={() => {
                 if (activeLessonIndex < LESSON_ORDER.length - 1) {
-                  setSelectedLesson(LESSON_ORDER[activeLessonIndex + 1]);
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                  navigateLesson(LESSON_ORDER[activeLessonIndex + 1]);
                 }
               }}
               className="px-4 py-2.5 rounded-xl bg-[#005B8C] hover:bg-[#004870] text-xs sm:text-sm font-bold text-white disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition"

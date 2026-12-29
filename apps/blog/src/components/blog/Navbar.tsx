@@ -220,7 +220,8 @@ const Navbar: React.FC<Props> = ({ lang: propLang }) => {
           </a>
 
           <Link
-            href={localizedPath('/admin/login', activeLang)}
+            href="/admin/login"
+            rel="nofollow"
             className={`font-medium transition-colors text-xs opacity-75 hover:opacity-100 ${textColor}`}
           >
             {t('nav.login')}
@@ -335,7 +336,8 @@ const Navbar: React.FC<Props> = ({ lang: propLang }) => {
               <span className="text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded font-semibold">nelhealthcoach.com ↗</span>
             </a>
             <Link
-              href={localizedPath('/admin/login', activeLang)}
+              href="/admin/login"
+              rel="nofollow"
               onClick={closeMobile}
               className="py-3.5 font-medium text-gray-500 hover:text-blue-600 last:border-0"
             >

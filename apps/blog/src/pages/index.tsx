@@ -8,7 +8,7 @@ import Navbar from '@/components/blog/Navbar';
 import Footer from '@/components/blog/Footer';
 import PostCard from '@/components/blog/PostCard';
 import { apiClient, type BlogPost, type BlogCategory } from '@/lib/api';
-import { langFromAcceptLanguage, langFromCookie, langFromQuery } from '@/lib/utils';
+import { langFromCookie, langFromQuery } from '@/lib/utils';
 import {
   absoluteUrl,
   buildAlternates,
@@ -27,11 +27,13 @@ interface Props {
 }
 
 export const getServerSideProps: GetServerSideProps<Props> = async ({ req, query }) => {
-  // Idioma: ?lang=XX (SEO/URL) → cookie de preferencia → Accept-Language
+  // Idioma: ?lang=XX (SEO/URL) → cookie de preferencia → español por defecto ('es').
+  // Evitamos derivar del header Accept-Language en SSR para que crawlers como Googlebot
+  // (Accept-Language: en-US) no reciban contenido/canonical ?lang=en en la URL canónica /.
   const lang =
     langFromQuery(query.lang) ??
     langFromCookie(req.headers.cookie) ??
-    langFromAcceptLanguage(req.headers['accept-language']);
+    'es';
   const category = typeof query.categoria === 'string' && query.categoria !== '' ? query.categoria : null;
 
   const [posts, categories] = await Promise.all([
@@ -82,10 +84,9 @@ const HomePage: React.FC<Props> = ({ posts, categories, lang, activeCategory }) 
     };
   }, [router]);
 
-  const canonicalPath = localizedPath(
-    activeCategory ? `/?categoria=${encodeURIComponent(activeCategory)}` : '/',
-    lang,
-  );
+  // Los filtros por ?categoria= consolidan su canonical a la portada del idioma activo
+  // para evitar duplicados en Google Search Console, manteniendo seguimiento de enlaces.
+  const canonicalPath = localizedPath('/', lang);
   const canonical = absoluteUrl(canonicalPath);
   const description = t('hero.subtitle');
   const alternates = buildAlternates('/');
@@ -104,6 +105,7 @@ const HomePage: React.FC<Props> = ({ posts, categories, lang, activeCategory }) 
         <title>{`${t('common.allPosts')} | NelHealthCoach`}</title>
         <meta name="application-name" content="NelHealthCoach" />
         <meta name="description" content={description} />
+        <meta name="robots" content={activeCategory ? 'noindex, follow' : 'index, follow'} />
         <link rel="canonical" href={canonical} />
 
         {/* hreflang: una URL por idioma + x-default */}

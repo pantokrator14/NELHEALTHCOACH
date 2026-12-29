@@ -35,6 +35,7 @@ export interface CircadianSectionCard {
   mechanisms?: CircadianCalloutItem[];
   protocolTitle?: string;
   protocolSteps?: string[];
+  practicalNote?: CircadianCalloutItem;
   accent: 'amber' | 'sky' | 'orange' | 'indigo' | 'emerald' | 'rose';
 }
 
@@ -80,6 +81,20 @@ export interface CircadianLocaleBundle {
     actionsHeading: string;
     saveErrorToast: string;
     pdfErrorToast: string;
+    liveBlockEyebrow: string;
+    liveBlockNowBadge: string;
+    liveBlockNextBadge: string;
+    liveBlockActionBtn: string;
+    liveBlockProgressLabel: (done: number, total: number) => string;
+    ecosystemEyebrow: string;
+    ecosystemTitle: string;
+    ecosystemSubtitle: string;
+    ecosystemRecipesTitle: string;
+    ecosystemRecipesDesc: string;
+    ecosystemExercisesTitle: string;
+    ecosystemExercisesDesc: string;
+    ecosystemScannerTitle: string;
+    ecosystemScannerDesc: string;
   };
   tabs: Record<CircadianLessonKey, { shortLabel: string; title: string; readTime: string }>;
   diagrams: {
@@ -108,6 +123,7 @@ export interface CircadianLocaleBundle {
     protocolTitle: string;
     protocolLead: string;
     protocolCards: CircadianCalloutItem[];
+    clinicalNote: CircadianCalloutItem;
   };
   mod3: {
     lead: string;
@@ -154,6 +170,20 @@ const ES_BUNDLE: CircadianLocaleBundle = {
     actionsHeading: 'Acciones Prácticas Obligatorias',
     saveErrorToast: 'No se pudo guardar el progreso. Inténtalo de nuevo.',
     pdfErrorToast: 'No se pudo descargar el PDF interactivo.',
+    liveBlockEyebrow: 'Tu Bloque Biológico Ahora',
+    liveBlockNowBadge: 'Ventana activa',
+    liveBlockNextBadge: 'Próxima ventana',
+    liveBlockActionBtn: 'Ir al checklist del bloque',
+    liveBlockProgressLabel: (done, total) => `${done} de ${total} hábitos sincronizados hoy`,
+    ecosystemEyebrow: 'Ecosistema NEL Health Coach',
+    ecosystemTitle: 'Conecta tu Ritmo Circadiano con tu Rutina Diaria',
+    ecosystemSubtitle: 'La biología circadiana potencia cada pilar de tu transformación: alinea luz, horario de comidas, movimiento y elección real de alimentos.',
+    ecosystemRecipesTitle: 'Recetas Personalizadas',
+    ecosystemRecipesDesc: 'Alinea tus comidas con tu ventana solar y cierre digestivo.',
+    ecosystemExercisesTitle: 'Plan de Ejercicios',
+    ecosystemExercisesDesc: 'Sincroniza el movimiento para potenciar sensibilidad a la insulina y sueño.',
+    ecosystemScannerTitle: 'Escáner Nutricional',
+    ecosystemScannerDesc: 'Evalúa la calidad de tu plato según tu ventana metabólica.',
   },
   tabs: {
     intro: { shortLabel: 'Introducción', title: 'El Reloj Maestro y los Relojes Periféricos', readTime: '4 min' },
@@ -278,7 +308,7 @@ const ES_BUNDLE: CircadianLocaleBundle = {
         protocolSteps: [
           'Sal al aire libre dentro de los primeros 30 a 60 minutos tras levantarte.',
           'No utilices gafas de sol, lentes de contacto con filtro UV ni mires a través de ventanas o cristales (el vidrio bloquea hasta el 80% de las frecuencias clave).',
-          'Tiempo de exposición: 10 a 15 minutos en días despejados; 20 a 30 minutos en días nublados. Nunca mires directamente al sol; mantén la mirada relajada hacia el horizonte.',
+          'Tiempo de exposición: 15 a 30 minutos (mínimo 15 minutos, máximo 30 minutos). Nunca mires directamente al sol; mantén la mirada relajada hacia el horizonte.',
         ],
       },
       {
@@ -318,9 +348,13 @@ const ES_BUNDLE: CircadianLocaleBundle = {
         ],
         protocolTitle: 'Protocolo Práctico de Atardecer',
         protocolSteps: [
-          'Observa el atardecer al aire libre durante 5 a 10 minutos.',
+          'Observa el atardecer al aire libre durante 10 a 20 minutos (mínimo 10 minutos, máximo 20 minutos).',
           'Efecto protector: Esta exposición amortigua y reduce la sensibilidad de los receptores ipRGC frente a la luz artificial durante las primeras horas de la noche.',
         ],
+        practicalNote: {
+          title: 'Nota Práctica — Protección de Melatonina',
+          text: 'La luz blanca o azul bloquea la producción de melatonina. Evita el uso de celular, TV o cualquier fuente de luz blanca/azul durante 1 hora y media (mínimo) a 2 horas (máximo) antes de dormir.',
+        },
       },
     ],
   },
@@ -355,6 +389,10 @@ const ES_BUNDLE: CircadianLocaleBundle = {
         text: 'Instala cortinas blackout o usa un antifaz de seda ajustado. Cubre cualquier LED parásito de cargadores o electrodomésticos: incluso 5 lux alteran la profundidad del sueño a través de párpados y piel.',
       },
     ],
+    clinicalNote: {
+      title: 'Nota Clínica — Impacto a Largo Plazo de la Luz Blanca/Azul',
+      text: 'La exposición constante a la luz blanca o azul durante la noche produce inflamación crónica a largo plazo —especialmente en personas con alteración metabólica— y suprime no solo la melatonina, sino también otros factores endocrinos esenciales para el sueño reparador.',
+    },
   },
   mod3: {
     lead: 'La crononutrición estudia la interacción entre los ritmos circadianos y el procesamiento celular de los nutrientes.',
@@ -378,7 +416,7 @@ const ES_BUNDLE: CircadianLocaleBundle = {
         ],
       },
       {
-        badge: 'eTRE · Cierre 3–4 h Pre-Sueño',
+        badge: 'eTRE · Cierre 3–5 h Pre-Sueño',
         title: '2. Sincronización del Ayuno Intermitente con el Sol (eTRE)',
         lead: 'Alinea estrictamente tu ventana de alimentación con la fase de luz natural (Alimentación Restringida en el Tiempo Temprana):',
         accent: 'indigo',
@@ -386,7 +424,7 @@ const ES_BUNDLE: CircadianLocaleBundle = {
         protocolSteps: [
           'Modelo 16:8 Temprano: Ventana de alimentación de 08:00 a 16:00 o de 09:00 a 17:00.',
           'Modelo 14:10 Estándar: Ventana de alimentación de 08:00 a 18:00.',
-          'Regla del Cierre Digestivo Absoluto: La última ingesta calórica debe finalizar como mínimo 3 a 4 horas antes de acostarte.',
+          'Regla del Cierre Digestivo Absoluto: La última ingesta calórica debe finalizar entre 3 y 5 horas antes de acostarte (máximo 5 horas), dependiendo del tipo de alimento y del estado metabólico de cada persona.',
         ],
         mechanismsTitle: 'Beneficios Fisiológicos del Cierre Digestivo Nocturno',
         mechanisms: [
@@ -437,7 +475,7 @@ const ES_BUNDLE: CircadianLocaleBundle = {
         protocolTitle: 'Protocolo Hídrico Circadiano en 3 Reglas',
         protocolSteps: [
           'Front-Loading de Hidratación: Concentra el 70–80% de tu volumen total de agua diario durante la mañana y las primeras horas de la tarde.',
-          'Mineralización Celular: Añade minerales traza o una pizca de sal marina sin refinar (o sal del Himalaya) al agua matutina para optimizar la hidratación intracelular y respaldar las glándulas suprarrenales.',
+          'Mineralización Celular: Añade minerales traza o una pizca de sal marina sin refinar (sal celta o sal del Himalaya) al agua matutina para optimizar la hidratación intracelular y respaldar las glándulas suprarrenales.',
           'Corte de Fluidos Nocturno (2 h pre-sueño): Reduce drásticamente los líquidos en las 2 horas previas a dormir para evitar el llenado vesical y prevenir la nicturia (despertarse a orinar), causa mayor de fragmentación del sueño.',
         ],
       },
@@ -453,8 +491,8 @@ const ES_BUNDLE: CircadianLocaleBundle = {
         accent: 'amber',
         milestones: ['Pico de Cortisol (CAR)', 'Activación Dopaminérgica', 'Sincronización NSQ'],
         items: [
-          { id: 'morning_sun', label: 'Sal al aire libre 10–20 min sin gafas de sol ni cristales.' },
-          { id: 'morning_water', label: 'Bebe 500 ml de agua filtrada con una pizca de sal marina sin refinar.' },
+          { id: 'morning_sun', label: 'Sal al aire libre 15–30 min (mín. 15, máx. 30) sin gafas de sol ni cristales.' },
+          { id: 'morning_water', label: 'Bebe 500 ml de agua filtrada con una pizca de sal marina sin refinar (sal celta o sal del Himalaya).' },
           { id: 'morning_movement', label: 'Realiza actividad física o movimiento bajo luz natural.' },
           { id: 'morning_breakfast', label: 'Desayuno denso en proteínas y grasas saludables (si aplica).' },
         ],
@@ -478,8 +516,8 @@ const ES_BUNDLE: CircadianLocaleBundle = {
         accent: 'orange',
         milestones: ['Señal de Cierre del NSQ', 'Descenso de Temperatura'],
         items: [
-          { id: 'sunset_gaze', label: 'Contempla la puesta de sol al aire libre durante 5–10 minutos.' },
-          { id: 'sunset_fasting', label: 'Realiza la última ingesta calórica (cierre digestivo 3–4 h pre-sueño).' },
+          { id: 'sunset_gaze', label: 'Contempla la puesta de sol al aire libre durante 10–20 minutos (mín. 10, máx. 20).' },
+          { id: 'sunset_fasting', label: 'Realiza la última ingesta calórica (cierre digestivo 3–5 h pre-sueño según alimento y estado metabólico).' },
           { id: 'sunset_fluids', label: 'Detén la ingesta de fluidos abundantes.' },
         ],
       },
@@ -531,6 +569,20 @@ const EN_BUNDLE: CircadianLocaleBundle = {
     actionsHeading: 'Mandatory Practical Actions',
     saveErrorToast: 'Could not save progress. Please try again.',
     pdfErrorToast: 'Could not download interactive PDF.',
+    liveBlockEyebrow: 'Your Biological Block Right Now',
+    liveBlockNowBadge: 'Active window',
+    liveBlockNextBadge: 'Next window',
+    liveBlockActionBtn: 'Open block checklist',
+    liveBlockProgressLabel: (done, total) => `${done} of ${total} habits synced today`,
+    ecosystemEyebrow: 'NEL Health Coach Ecosystem',
+    ecosystemTitle: 'Connect Your Circadian Rhythm with Your Daily Routine',
+    ecosystemSubtitle: 'Circadian biology amplifies every pillar of your transformation: align sunlight, meal timing, movement, and real food quality.',
+    ecosystemRecipesTitle: 'Personalized Recipes',
+    ecosystemRecipesDesc: 'Align your meals with your solar window and digestive cutoff.',
+    ecosystemExercisesTitle: 'Exercise Plan',
+    ecosystemExercisesDesc: 'Time your training to boost insulin sensitivity and deep sleep.',
+    ecosystemScannerTitle: 'Nutrition Scanner',
+    ecosystemScannerDesc: 'Evaluate your plate quality according to your metabolic window.',
   },
   tabs: {
     intro: { shortLabel: 'Introduction', title: 'The Master Clock & Peripheral Clocks', readTime: '4 min' },
@@ -655,7 +707,7 @@ const EN_BUNDLE: CircadianLocaleBundle = {
         protocolSteps: [
           'Go outdoors within the first 30 to 60 minutes after waking up.',
           'Do not wear sunglasses, UV-blocking contact lenses, or look through windows/windshields (glass blocks up to 80% of key wavelengths).',
-          'Exposure time: 10–15 minutes on clear days; 20–30 minutes on overcast days. Never stare directly at the sun; keep your gaze relaxed toward the horizon.',
+          'Exposure time: 15 to 30 minutes (minimum 15 minutes, maximum 30 minutes). Never stare directly at the sun; keep your gaze relaxed toward the horizon.',
         ],
       },
       {
@@ -695,9 +747,13 @@ const EN_BUNDLE: CircadianLocaleBundle = {
         ],
         protocolTitle: 'Practical Sunset Protocol',
         protocolSteps: [
-          'Watch the sunset outdoors for 5 to 10 minutes.',
+          'Watch the sunset outdoors for 10 to 20 minutes (minimum 10 minutes, maximum 20 minutes).',
           'Protective buffer: Sunset exposure desensitizes ipRGCs against artificial blue light during the early hours of the night.',
         ],
+        practicalNote: {
+          title: 'Practical Note — Protecting Melatonin',
+          text: 'White and blue light block melatonin production. Avoid phones, TV, or any white/blue light sources for 1.5 hours (minimum) to 2 hours (maximum) before bedtime.',
+        },
       },
     ],
   },
@@ -732,6 +788,10 @@ const EN_BUNDLE: CircadianLocaleBundle = {
         text: 'Use blackout curtains or a contoured silk sleep mask. Cover every stray LED on chargers or appliances—even 5 lux of dim light degrades sleep depth through eyelids and skin.',
       },
     ],
+    clinicalNote: {
+      title: 'Clinical Note — Long-Term Impact of White/Blue Light',
+      text: 'Constant nocturnal exposure to white or blue light promotes long-term chronic inflammation—especially in metabolically impaired individuals—and suppresses not only melatonin, but also other key endocrine factors that govern restorative sleep.',
+    },
   },
   mod3: {
     lead: 'Chrononutrition examines the interplay between circadian rhythms and cellular nutrient processing.',
@@ -755,7 +815,7 @@ const EN_BUNDLE: CircadianLocaleBundle = {
         ],
       },
       {
-        badge: 'eTRE · 3–4 h Pre-Sleep Cutoff',
+        badge: 'eTRE · 3–5 h Pre-Sleep Cutoff',
         title: '2. Sun-Aligned Intermittent Fasting (eTRE)',
         lead: 'Align your feeding window strictly with natural daylight (Early Time-Restricted Eating):',
         accent: 'indigo',
@@ -763,7 +823,7 @@ const EN_BUNDLE: CircadianLocaleBundle = {
         protocolSteps: [
           'Early 16:8 Model: Feeding window from 08:00 to 16:00 or 09:00 to 17:00.',
           'Standard 14:10 Model: Feeding window from 08:00 to 18:00.',
-          'Absolute Digestive Cutoff Rule: Finish your last caloric intake at least 3 to 4 hours before bedtime.',
+          'Absolute Digestive Cutoff Rule: Finish your last caloric intake 3 to 5 hours before bedtime (maximum 5 hours), depending on the type of meal and your metabolic state.',
         ],
         mechanismsTitle: 'Physiological Benefits of Digestive Closure',
         mechanisms: [
@@ -814,7 +874,7 @@ const EN_BUNDLE: CircadianLocaleBundle = {
         protocolTitle: '3-Step Circadian Hydration Protocol',
         protocolSteps: [
           'Hydration Front-Loading: Consume 70–80% of your total daily water intake during the morning and early afternoon.',
-          'Cellular Mineralization: Add trace minerals or a pinch of unrefined sea salt (or Himalayan salt) to morning water to optimize intracellular hydration and adrenal support.',
+          'Cellular Mineralization: Add trace minerals or a pinch of unrefined sea salt (Celtic salt or Himalayan salt) to morning water to optimize intracellular hydration and adrenal support.',
           'Evening Fluid Cutoff (2 h pre-sleep): Significantly taper fluids during the final 2 hours before bed to prevent bladder filling and nocturia—one of the primary causes of sleep micro-fragmentation.',
         ],
       },
@@ -830,8 +890,8 @@ const EN_BUNDLE: CircadianLocaleBundle = {
         accent: 'amber',
         milestones: ['Cortisol Awakening Peak (CAR)', 'Dopaminergic Activation', 'SCN Synchronization'],
         items: [
-          { id: 'morning_sun', label: 'Step outdoors for 10–20 min without sunglasses or glass windows.' },
-          { id: 'morning_water', label: 'Drink 500 ml of filtered water with a pinch of unrefined sea salt.' },
+          { id: 'morning_sun', label: 'Step outdoors for 15–30 min (min 15, max 30) without sunglasses or glass windows.' },
+          { id: 'morning_water', label: 'Drink 500 ml of filtered water with a pinch of unrefined sea salt (Celtic or Himalayan salt).' },
           { id: 'morning_movement', label: 'Perform physical activity or movement under natural daylight.' },
           { id: 'morning_breakfast', label: 'Eat a breakfast dense in protein and healthy fats (if applicable).' },
         ],
@@ -855,8 +915,8 @@ const EN_BUNDLE: CircadianLocaleBundle = {
         accent: 'orange',
         milestones: ['SCN Closing Signal', 'Core Temperature Drop'],
         items: [
-          { id: 'sunset_gaze', label: 'Watch the sunset outdoors for 5–10 minutes.' },
-          { id: 'sunset_fasting', label: 'Complete your last caloric intake (digestive cutoff 3–4 h pre-sleep).' },
+          { id: 'sunset_gaze', label: 'Watch the sunset outdoors for 10–20 minutes (min 10, max 20).' },
+          { id: 'sunset_fasting', label: 'Complete your last caloric intake (digestive cutoff 3–5 h pre-sleep depending on meal and metabolic state).' },
           { id: 'sunset_fluids', label: 'Stop heavy fluid intake.' },
         ],
       },
@@ -908,6 +968,20 @@ const FR_BUNDLE: CircadianLocaleBundle = {
     actionsHeading: 'Actions Pratiques Obligatoires',
     saveErrorToast: "Impossible d'enregistrer la progression. Veuillez réessayer.",
     pdfErrorToast: 'Impossible de télécharger le PDF interactif.',
+    liveBlockEyebrow: 'Votre Bloc Biologique Actuel',
+    liveBlockNowBadge: 'Fenêtre active',
+    liveBlockNextBadge: 'Prochaine fenêtre',
+    liveBlockActionBtn: 'Ouvrir la checklist du bloc',
+    liveBlockProgressLabel: (done, total) => `${done} sur ${total} habitudes synchronisées aujourd'hui`,
+    ecosystemEyebrow: 'Écosystème NEL Health Coach',
+    ecosystemTitle: 'Connectez Votre Rythme Circadien à Votre Routine',
+    ecosystemSubtitle: 'La biologie circadienne démultiplie chaque pilier de votre transformation : lumière, horaires des repas, mouvement et qualité nutritionnelle.',
+    ecosystemRecipesTitle: 'Recettes Personnalisées',
+    ecosystemRecipesDesc: 'Alignez vos repas avec votre fenêtre solaire et fermeture digestive.',
+    ecosystemExercisesTitle: "Plan d'Exercices",
+    ecosystemExercisesDesc: "Synchronisez l'activité physique pour la sensibilité à l'insuline et le sommeil.",
+    ecosystemScannerTitle: 'Scanner Nutritionnel',
+    ecosystemScannerDesc: 'Évaluez la qualité de votre assiette selon votre fenêtre métabolique.',
   },
   tabs: {
     intro: { shortLabel: 'Introduction', title: "L'Horloge Maîtresse et les Horloges Périphériques", readTime: '4 min' },
@@ -1032,7 +1106,7 @@ const FR_BUNDLE: CircadianLocaleBundle = {
         protocolSteps: [
           "Sortez à l'extérieur dans les 30 à 60 minutes suivant le lever.",
           "Ne portez pas de lunettes de soleil, de lentilles anti-UV et ne regardez pas à travers une vitre (le verre bloque jusqu'à 80 % des fréquences clés).",
-          "Durée d'exposition : 10–15 min par temps clair ; 20–30 min par temps nuageux. Ne fixez jamais le soleil ; regardez vers l'horizon.",
+          "Durée d'exposition : 15 à 30 minutes (minimum 15 minutes, maximum 30 minutes). Ne fixez jamais le soleil ; regardez vers l'horizon.",
         ],
       },
       {
@@ -1072,9 +1146,13 @@ const FR_BUNDLE: CircadianLocaleBundle = {
         ],
         protocolTitle: 'Protocole du Coucher du Soleil',
         protocolSteps: [
-          "Observez le coucher du soleil à l'extérieur pendant 5 à 10 minutes.",
+          "Observez le coucher du soleil à l'extérieur pendant 10 à 20 minutes (minimum 10 min, maximum 20 min).",
           'Effet protecteur : Réduit la sensibilité des ipRGC face à la lumière artificielle en début de soirée.',
         ],
+        practicalNote: {
+          title: 'Note Pratique — Protection de la Mélatonine',
+          text: "La lumière blanche ou bleue bloque la production de mélatonine. Évitez téléphone, télévision ou toute lumière blanche/bleue pendant 1 h 30 (minimum) à 2 h (maximum) avant de dormir.",
+        },
       },
     ],
   },
@@ -1109,6 +1187,10 @@ const FR_BUNDLE: CircadianLocaleBundle = {
         text: 'Installez des rideaux occultants blackout ou un masque en soie. Masquez toutes les LED parasites : même 5 lux altèrent le sommeil profond.',
       },
     ],
+    clinicalNote: {
+      title: 'Note Clinique — Effet à Long Terme de la Lumière Blanche/Bleue',
+      text: "L'exposition constante à la lumière blanche ou bleue le soir favorise une inflammation chronique à long terme — surtout chez les personnes métaboliquement fragiles — et supprime non seulement la mélatonine mais aussi d'autres facteurs endocriniens essentiels au sommeil.",
+    },
   },
   mod3: {
     lead: "La chrononutrition étudie l'interaction entre les rythmes circadiens et le métabolisme des nutriments.",
@@ -1132,7 +1214,7 @@ const FR_BUNDLE: CircadianLocaleBundle = {
         ],
       },
       {
-        badge: 'eTRE · Arrêt 3–4 h Pré-Sommeil',
+        badge: 'eTRE · Arrêt 3–5 h Pré-Sommeil',
         title: '2. Jeûne Intermittent Aligné sur le Soleil (eTRE)',
         lead: 'Alignez votre fenêtre alimentaire sur la lumière du jour (Alimentation Restreinte dans le Temps Précoce) :',
         accent: 'indigo',
@@ -1140,7 +1222,7 @@ const FR_BUNDLE: CircadianLocaleBundle = {
         protocolSteps: [
           'Modèle 16:8 Précoce : Fenêtre alimentaire de 08h00 à 16h00 ou de 09h00 à 17h00.',
           'Modèle 14:10 Standard : Fenêtre alimentaire de 08h00 à 18h00.',
-          'Règle de Fermeture Digestive Absolue : Dernier apport calorique au minimum 3 à 4 heures avant le coucher.',
+          "Règle de Fermeture Digestive Absolue : Dernier apport calorique entre 3 et 5 heures avant le coucher (maximum 5 heures), selon le type d'aliment et votre état métabolique.",
         ],
         mechanismsTitle: 'Bénéfices Physiologiques du Repos Digestif Nocturne',
         mechanisms: [
@@ -1191,7 +1273,7 @@ const FR_BUNDLE: CircadianLocaleBundle = {
         protocolTitle: "Protocole d'Hydratation Circadienne",
         protocolSteps: [
           'Front-Loading Hydrique : Buvez 70 à 80 % de votre volume quotidien entre le matin et le début d’après-midi.',
-          "Minéralisation : Ajoutez des oligo-éléments ou une pincée de sel marin non raffiné (ou de l'Himalaya) à l'eau du matin pour l'hydratation cellulaire et les surrénales.",
+          "Minéralisation : Ajoutez des oligo-éléments ou une pincée de sel marin non raffiné (sel celtique ou sel de l'Himalaya) à l'eau du matin pour l'hydratation cellulaire et les surrénales.",
           'Arrêt Nocturne des Liquides (2 h avant le coucher) : Réduisez fortement les boissons 2 h avant de dormir afin de prévenir la nycturie.',
         ],
       },
@@ -1207,8 +1289,8 @@ const FR_BUNDLE: CircadianLocaleBundle = {
         accent: 'amber',
         milestones: ['Pic de Cortisol (CAR)', 'Activation Dopaminergique', 'Synchronisation NSQ'],
         items: [
-          { id: 'morning_sun', label: "Sortez à l'extérieur 10–20 min sans lunettes de soleil ni vitres." },
-          { id: 'morning_water', label: "Buvez 500 ml d'eau filtrée avec une pincée de sel marin non raffiné." },
+          { id: 'morning_sun', label: "Sortez à l'extérieur 15–30 min (min. 15, max. 30) sans lunettes de soleil ni vitres." },
+          { id: 'morning_water', label: "Buvez 500 ml d'eau filtrée avec une pincée de sel marin non raffiné (sel celtique ou de l'Himalaya)." },
           { id: 'morning_movement', label: 'Pratiquez une activité physique ou du mouvement sous lumière naturelle.' },
           { id: 'morning_breakfast', label: 'Petit-déjeuner dense en protéines et graisses saines (si applicable).' },
         ],
@@ -1232,8 +1314,8 @@ const FR_BUNDLE: CircadianLocaleBundle = {
         accent: 'orange',
         milestones: ['Signal de Fermeture NSQ', 'Baisse de Température'],
         items: [
-          { id: 'sunset_gaze', label: "Observez le coucher du soleil à l'extérieur pendant 5–10 minutes." },
-          { id: 'sunset_fasting', label: 'Dernier apport calorique (fermeture digestive 3–4 h pré-sommeil).' },
+          { id: 'sunset_gaze', label: "Observez le coucher du soleil à l'extérieur pendant 10–20 minutes (min. 10, max. 20)." },
+          { id: 'sunset_fasting', label: "Dernier apport calorique (fermeture digestive 3–5 h pré-sommeil selon repas et état métabolique)." },
           { id: 'sunset_fluids', label: 'Arrêtez la consommation abondante de liquides.' },
         ],
       },
@@ -1285,6 +1367,20 @@ const IT_BUNDLE: CircadianLocaleBundle = {
     actionsHeading: 'Azioni Pratiche Obbligatorie',
     saveErrorToast: 'Impossibile salvare i progressi. Riprova.',
     pdfErrorToast: 'Impossibile scaricare il PDF interattivo.',
+    liveBlockEyebrow: 'Il Tuo Blocco Biologico Ora',
+    liveBlockNowBadge: 'Finestra attiva',
+    liveBlockNextBadge: 'Prossima finestra',
+    liveBlockActionBtn: 'Vai alla checklist del blocco',
+    liveBlockProgressLabel: (done, total) => `${done} di ${total} abitudini sincronizzate oggi`,
+    ecosystemEyebrow: 'Ecosistema NEL Health Coach',
+    ecosystemTitle: 'Collega il Ritmo Circadiano alla Tua Routine Quotidiana',
+    ecosystemSubtitle: 'La biologia circadiana potenzia ogni pilastro della trasformazione: allinea luce solare, orario dei pasti, movimento e qualità del cibo.',
+    ecosystemRecipesTitle: 'Ricette Personalizzate',
+    ecosystemRecipesDesc: 'Allinea i pasti alla finestra solare e alla chiusura digestiva.',
+    ecosystemExercisesTitle: 'Piano di Esercizi',
+    ecosystemExercisesDesc: 'Sincronizza il movimento per sensibilità insulinica e sonno profondo.',
+    ecosystemScannerTitle: 'Scanner Nutrizionale',
+    ecosystemScannerDesc: 'Valuta la qualità del tuo piatto in base alla finestra metabolica.',
   },
   tabs: {
     intro: { shortLabel: 'Introduzione', title: "L'Orologio Maestro e gli Orologi Periferici", readTime: '4 min' },
@@ -1409,7 +1505,7 @@ const IT_BUNDLE: CircadianLocaleBundle = {
         protocolSteps: [
           "Esci all'aperto entro i primi 30–60 minuti dal risveglio.",
           'Non usare occhiali da sole, lenti con filtro UV né guardare attraverso finestre o vetri (il vetro blocca fino all’80% delle frequenze chiave).',
-          'Durata: 10–15 min con cielo sereno; 20–30 min se nuvoloso. Non fissare mai il sole; guarda verso l’orizzonte.',
+          'Durata: 15–30 minuti (minimo 15 minuti, massimo 30 minuti). Non fissare mai il sole; guarda verso l’orizzonte.',
         ],
       },
       {
@@ -1449,9 +1545,13 @@ const IT_BUNDLE: CircadianLocaleBundle = {
         ],
         protocolTitle: 'Protocollo del Tramonto',
         protocolSteps: [
-          "Osserva il tramonto all'aperto per 5–10 minuti.",
+          "Osserva il tramonto all'aperto per 10–20 minuti (minimo 10 min, massimo 20 min).",
           'Riduce la sensibilità delle ipRGC alla luce blu artificiale nelle prime ore serali.',
         ],
+        practicalNote: {
+          title: 'Nota Pratica — Protezione della Melatonina',
+          text: 'La luce bianca o blu blocca la produzione di melatonina. Evita smartphone, TV o qualsiasi luce bianca/blu da 1 ora e mezza (minimo) a 2 ore (massimo) prima di dormire.',
+        },
       },
     ],
   },
@@ -1486,6 +1586,10 @@ const IT_BUNDLE: CircadianLocaleBundle = {
         text: 'Usa tende blackout o una mascherina di seta. Copri ogni LED di caricabatterie o elettrodomestici: anche 5 lux disturbano il sonno.',
       },
     ],
+    clinicalNote: {
+      title: 'Nota Clinica — Impatto a Lungo Termine della Luce Bianca/Blu',
+      text: 'L’esposizione costante alla luce bianca o blu di sera favorisce infiammazione cronica nel lungo periodo — soprattutto nei soggetti con alterazioni metaboliche — e sopprime non solo la melatonina ma anche altri fattori endocrini chiave del sonno.',
+    },
   },
   mod3: {
     lead: "La crononutrizione studia l'interazione tra ritmi circadiani e metabolismo dei nutrienti.",
@@ -1509,7 +1613,7 @@ const IT_BUNDLE: CircadianLocaleBundle = {
         ],
       },
       {
-        badge: 'eTRE · Chiusura 3–4 h Pre-Sonno',
+        badge: 'eTRE · Chiusura 3–5 h Pre-Sonno',
         title: '2. Digiuno Intermittente Allineato al Sole (eTRE)',
         lead: 'Allinea la finestra alimentare alla luce naturale (Early Time-Restricted Eating):',
         accent: 'indigo',
@@ -1517,7 +1621,7 @@ const IT_BUNDLE: CircadianLocaleBundle = {
         protocolSteps: [
           'Modello 16:8 Precoce: Finestra alimentare dalle 08:00 alle 16:00 o dalle 09:00 alle 17:00.',
           'Modello 14:10 Standard: Finestra alimentare dalle 08:00 alle 18:00.',
-          'Regola della Chiusura Digestiva Assoluta: Ultimo apporto calorico almeno 3–4 ore prima di coricarsi.',
+          'Regola della Chiusura Digestiva Assoluta: Ultimo apporto calorico tra 3 e 5 ore prima di coricarsi (massimo 5 ore), in base al tipo di pasto e allo stato metabolico personale.',
         ],
         mechanismsTitle: 'Benefici Fisiologici della Chiusura Digestiva',
         mechanisms: [
@@ -1568,7 +1672,7 @@ const IT_BUNDLE: CircadianLocaleBundle = {
         protocolTitle: 'Protocollo di Idratazione Circadiana',
         protocolSteps: [
           "Front-Loading dell'Idratazione: Bevi il 70–80% dell'acqua giornaliera tra mattina e primo pomeriggio.",
-          'Mineralizzazione: Aggiungi oligoelementi o un pizzico di sale marino integrale (o dell’Himalaya) all’acqua mattutina per idratazione cellulare e surreni.',
+          'Mineralizzazione: Aggiungi oligoelementi o un pizzico di sale marino non raffinato (sale celtico o sale dell’Himalaya) all’acqua mattutina per idratazione cellulare e surreni.',
           'Stop Liquidi Serale (2 h pre-sonno): Riduci drasticamente i liquidi nelle 2 ore prima di dormire per prevenire la nicturia.',
         ],
       },
@@ -1584,8 +1688,8 @@ const IT_BUNDLE: CircadianLocaleBundle = {
         accent: 'amber',
         milestones: ['Picco di Cortisolo (CAR)', 'Attivazione Dopaminergica', 'Sincronizzazione NSQ'],
         items: [
-          { id: 'morning_sun', label: "Esci all'aperto 10–20 min senza occhiali da sole né vetri." },
-          { id: 'morning_water', label: 'Bevi 500 ml di acqua filtrata con un pizzico di sale marino integrale.' },
+          { id: 'morning_sun', label: "Esci all'aperto 15–30 min (min. 15, max. 30) senza occhiali da sole né vetri." },
+          { id: 'morning_water', label: 'Bevi 500 ml di acqua filtrata con un pizzico di sale marino non raffinato (sale celtico o dell’Himalaya).' },
           { id: 'morning_movement', label: 'Svolgi attività fisica o movimento alla luce naturale.' },
           { id: 'morning_breakfast', label: 'Colazione densa di proteine e grassi sani (se prevista).' },
         ],
@@ -1609,8 +1713,8 @@ const IT_BUNDLE: CircadianLocaleBundle = {
         accent: 'orange',
         milestones: ['Segnale di Chiusura NSQ', 'Calo della Temperatura'],
         items: [
-          { id: 'sunset_gaze', label: "Osserva il tramonto all'aperto per 5–10 minuti." },
-          { id: 'sunset_fasting', label: "Completa l'ultimo pasto calorico (chiusura digestiva 3–4 h pre-sonno)." },
+          { id: 'sunset_gaze', label: "Osserva il tramonto all'aperto per 10–20 minuti (min. 10, max. 20)." },
+          { id: 'sunset_fasting', label: "Completa l'ultimo pasto calorico (chiusura digestiva 3–5 h pre-sonno secondo pasto e stato metabolico)." },
           { id: 'sunset_fluids', label: "Interrompi l'assunzione abbondante di liquidi." },
         ],
       },
@@ -1662,6 +1766,20 @@ const PT_BUNDLE: CircadianLocaleBundle = {
     actionsHeading: 'Ações Práticas Obrigatórias',
     saveErrorToast: 'Não foi possível salvar o progresso. Tente novamente.',
     pdfErrorToast: 'Não foi possível baixar o PDF interativo.',
+    liveBlockEyebrow: 'Seu Bloco Biológico Agora',
+    liveBlockNowBadge: 'Janela ativa',
+    liveBlockNextBadge: 'Próxima janela',
+    liveBlockActionBtn: 'Ir para o checklist do bloco',
+    liveBlockProgressLabel: (done, total) => `${done} de ${total} hábitos sincronizados hoje`,
+    ecosystemEyebrow: 'Ecossistema NEL Health Coach',
+    ecosystemTitle: 'Conecte Seu Ritmo Circadiano à Sua Rotina Diária',
+    ecosystemSubtitle: 'A biologia circadiana potencializa cada pilar da sua transformação: alinhe luz solar, horário das refeições, movimento e qualidade real dos alimentos.',
+    ecosystemRecipesTitle: 'Receitas Personalizadas',
+    ecosystemRecipesDesc: 'Alinhe suas refeições à janela solar e ao fechamento digestivo.',
+    ecosystemExercisesTitle: 'Plano de Exercícios',
+    ecosystemExercisesDesc: 'Sincronize o movimento para otimizar sensibilidade à insulina e sono.',
+    ecosystemScannerTitle: 'Scanner Nutricional',
+    ecosystemScannerDesc: 'Avalie a qualidade do seu prato de acordo com sua janela metabólica.',
   },
   tabs: {
     intro: { shortLabel: 'Introdução', title: 'O Relógio Mestre e os Relógios Periféricos', readTime: '4 min' },
@@ -1786,7 +1904,7 @@ const PT_BUNDLE: CircadianLocaleBundle = {
         protocolSteps: [
           'Saia ao ar livre nos primeiros 30 a 60 minutos após levantar.',
           'Não use óculos de sol, lentes com filtro UV nem olhe através de vidros ou janelas (o vidro bloqueia até 80% das frequências-chave).',
-          'Tempo: 10–15 min em dias limpos; 20–30 min em dias nublados. Nunca olhe diretamente para o sol; mantenha o olhar no horizonte.',
+          'Tempo de exposição: 15 a 30 minutos (mínimo 15 minutos, máximo 30 minutos). Nunca olhe diretamente para o sol; mantenha o olhar no horizonte.',
         ],
       },
       {
@@ -1826,9 +1944,13 @@ const PT_BUNDLE: CircadianLocaleBundle = {
         ],
         protocolTitle: 'Protocolo do Pôr do Sol',
         protocolSteps: [
-          'Observe o pôr do sol ao ar livre por 5 a 10 minutos.',
+          'Observe o pôr do sol ao ar livre por 10 a 20 minutos (mínimo 10 min, máximo 20 min).',
           'Reduz a sensibilidade das ipRGC à luz azul artificial nas primeiras horas da noite.',
         ],
+        practicalNote: {
+          title: 'Nota Prática — Proteção da Melatonina',
+          text: 'A luz branca ou azul bloqueia a produção de melatonina. Evite celular, TV ou qualquer fonte de luz branca/azul por 1 hora e meia (mínimo) a 2 horas (máximo) antes de dormir.',
+        },
       },
     ],
   },
@@ -1863,6 +1985,10 @@ const PT_BUNDLE: CircadianLocaleBundle = {
         text: 'Instale cortinas blackout ou máscara de seda. Cubra qualquer LED de carregadores ou aparelhos: até 5 lux alteram a profundidade do sono.',
       },
     ],
+    clinicalNote: {
+      title: 'Nota Clínica — Impacto a Longo Prazo da Luz Branca/Azul',
+      text: 'A exposição constante à luz branca ou azul à noite gera inflamação crônica a longo prazo — especialmente em pessoas com alteração metabólica — e suprime não só a melatonina, mas também outros fatores endócrinos essenciais ao sono reparador.',
+    },
   },
   mod3: {
     lead: 'A crononutrição estuda a interação entre ritmos circadianos e processamento celular de nutrientes.',
@@ -1886,7 +2012,7 @@ const PT_BUNDLE: CircadianLocaleBundle = {
         ],
       },
       {
-        badge: 'eTRE · Fechamento 3–4 h Pré-Sono',
+        badge: 'eTRE · Fechamento 3–5 h Pré-Sono',
         title: '2. Jejum Intermitente Sincronizado com o Sol (eTRE)',
         lead: 'Alinhe estritamente sua janela alimentar à luz natural (Early Time-Restricted Eating):',
         accent: 'indigo',
@@ -1894,7 +2020,7 @@ const PT_BUNDLE: CircadianLocaleBundle = {
         protocolSteps: [
           'Modelo 16:8 Precoce: Janela alimentar das 08:00 às 16:00 ou das 09:00 às 17:00.',
           'Modelo 14:10 Padrão: Janela alimentar das 08:00 às 18:00.',
-          'Regra do Fechamento Digestivo Absoluto: Última ingestão calórica no mínimo 3 a 4 horas antes de dormir.',
+          'Regra do Fechamento Digestivo Absoluto: Última ingestão calórica entre 3 e 5 horas antes de dormir (máximo 5 horas), conforme o tipo de alimento e o estado metabólico de cada pessoa.',
         ],
         mechanismsTitle: 'Benefícios Fisiológicos do Fechamento Digestivo',
         mechanisms: [
@@ -1945,7 +2071,7 @@ const PT_BUNDLE: CircadianLocaleBundle = {
         protocolTitle: 'Protocolo de Hidratação Circadiana',
         protocolSteps: [
           'Front-Loading de Hidratação: Consuma 70–80% da água diária durante a manhã e início da tarde.',
-          'Mineralização: Adicione minerais traço ou uma pitada de sal marinho integral (ou do Himalaia) à água matinal para hidratação celular e suporte adrenal.',
+          'Mineralização: Adicione minerais traço ou uma pitada de sal marinho não refinado (sal celta ou sal do Himalaia) à água matinal para hidratação celular e suporte adrenal.',
           'Corte Noturno de Líquidos (2 h pré-sono): Reduza líquidos nas 2 horas antes de deitar para prevenir a noctúria.',
         ],
       },
@@ -1961,8 +2087,8 @@ const PT_BUNDLE: CircadianLocaleBundle = {
         accent: 'amber',
         milestones: ['Pico de Cortisol (CAR)', 'Ativação Dopaminérgica', 'Sincronização NSQ'],
         items: [
-          { id: 'morning_sun', label: 'Saia ao ar livre 10–20 min sem óculos escuros nem janelas.' },
-          { id: 'morning_water', label: 'Beba 500 ml de água filtrada com uma pitada de sal marinho integral.' },
+          { id: 'morning_sun', label: 'Saia ao ar livre 15–30 min (mín. 15, máx. 30) sem óculos escuros nem janelas.' },
+          { id: 'morning_water', label: 'Beba 500 ml de água filtrada com uma pitada de sal marinho não refinado (sal celta ou sal do Himalaia).' },
           { id: 'morning_movement', label: 'Realize atividade física ou movimento sob luz natural.' },
           { id: 'morning_breakfast', label: 'Café da manhã denso em proteínas e gorduras saudáveis (se aplicável).' },
         ],
@@ -1986,8 +2112,8 @@ const PT_BUNDLE: CircadianLocaleBundle = {
         accent: 'orange',
         milestones: ['Sinal de Encerramento NSQ', 'Queda de Temperatura'],
         items: [
-          { id: 'sunset_gaze', label: 'Contemple o pôr do sol ao ar livre por 5–10 minutos.' },
-          { id: 'sunset_fasting', label: 'Faça a última ingestão calórica (fechamento digestivo 3–4 h pré-sono).' },
+          { id: 'sunset_gaze', label: 'Contemple o pôr do sol ao ar livre por 10–20 minutos (mín. 10, máx. 20).' },
+          { id: 'sunset_fasting', label: 'Faça a última ingestão calórica (fechamento digestivo 3–5 h pré-sono conforme refeição e estado metabólico).' },
           { id: 'sunset_fluids', label: 'Interrompa a ingestão abundante de líquidos.' },
         ],
       },
@@ -2039,6 +2165,20 @@ const DE_BUNDLE: CircadianLocaleBundle = {
     actionsHeading: 'Verbindliche Praktische Maßnahmen',
     saveErrorToast: 'Fortschritt konnte nicht gespeichert werden. Bitte erneut versuchen.',
     pdfErrorToast: 'Interaktives PDF konnte nicht heruntergeladen werden.',
+    liveBlockEyebrow: 'Dein Biologischer Block Jetzt',
+    liveBlockNowBadge: 'Aktives Zeitfenster',
+    liveBlockNextBadge: 'Nächstes Zeitfenster',
+    liveBlockActionBtn: 'Zum Block-Checklist',
+    liveBlockProgressLabel: (done, total) => `${done} von ${total} Gewohnheiten heute synchronisiert`,
+    ecosystemEyebrow: 'NEL Health Coach Ökosystem',
+    ecosystemTitle: 'Verbinde Deinen Zirkadianen Rhythmus mit Deinem Alltag',
+    ecosystemSubtitle: 'Zirkadiane Biologie verstärkt jede Säule deiner Transformation: synchronisiere Sonnenlicht, Essenszeiten, Bewegung und echte Lebensmittelqualität.',
+    ecosystemRecipesTitle: 'Personalisierte Rezepte',
+    ecosystemRecipesDesc: 'Stimme deine Mahlzeiten auf Sonnenfenster und Verdauungsschluss ab.',
+    ecosystemExercisesTitle: 'Trainingsplan',
+    ecosystemExercisesDesc: 'Timing deiner Bewegung für Insulinsensitivität und Tiefschlaf.',
+    ecosystemScannerTitle: 'Ernährungsscanner',
+    ecosystemScannerDesc: 'Bewerte die Qualität deines Tellers passend zum Stoffwechselfenster.',
   },
   tabs: {
     intro: { shortLabel: 'Einführung', title: 'Die Hauptuhr und die Peripheren Uhren', readTime: '4 Min.' },
@@ -2163,7 +2303,7 @@ const DE_BUNDLE: CircadianLocaleBundle = {
         protocolSteps: [
           'Gehen Sie innerhalb der ersten 30 bis 60 Minuten nach dem Aufstehen ins Freie.',
           'Keine Sonnenbrille, keine UV-Kontaktlinsen und kein Blick durch Fensterglas (Glas blockiert bis zu 80 % der Schlüsselfrequenzen).',
-          'Dauer: 10–15 Min. bei klarem Himmel; 20–30 Min. bei Bewölkung. Niemals direkt in die Sonne blicken, sondern entspannt Richtung Horizont.',
+          'Dauer: 15 bis 30 Minuten (mindestens 15 Minuten, maximal 30 Minuten). Niemals direkt in die Sonne blicken, sondern entspannt Richtung Horizont.',
         ],
       },
       {
@@ -2203,9 +2343,13 @@ const DE_BUNDLE: CircadianLocaleBundle = {
         ],
         protocolTitle: 'Sonnenuntergangs-Protokoll',
         protocolSteps: [
-          'Betrachten Sie den Sonnenuntergang 5 bis 10 Minuten im Freien.',
+          'Betrachten Sie den Sonnenuntergang 10 bis 20 Minuten im Freien (mind. 10 Min., max. 20 Min.).',
           'Schutzeffekt: Senkt die Empfindlichkeit der ipRGCs gegenüber künstlichem Blaulicht am frühen Abend.',
         ],
+        practicalNote: {
+          title: 'Praxishinweis — Melatoninschutz',
+          text: 'Weißes und blaues Licht blockiert die Melatoninproduktion. Vermeide Smartphone, Fernseher und weißes/blaues Licht mindestens 1,5 bis maximal 2 Stunden vor dem Schlafengehen.',
+        },
       },
     ],
   },
@@ -2240,6 +2384,10 @@ const DE_BUNDLE: CircadianLocaleBundle = {
         text: 'Blackout-Vorhänge oder Seidenschlafmaske nutzen. Alle Lade- und Geräte-LEDs abkleben: selbst 5 Lux stören die Schlaftiefe.',
       },
     ],
+    clinicalNote: {
+      title: 'Klinischer Hinweis — Langzeitwirkung von Weiß-/Blaulicht',
+      text: 'Dauerhafte abendliche Exposition gegenüber weißem oder blauem Licht fördert langfristig chronische Entzündungen — besonders bei stoffwechselbelasteten Menschen — und hemmt nicht nur Melatonin, sondern auch weitere zentrale Schlafhormone.',
+    },
   },
   mod3: {
     lead: 'Die Chrononutrition untersucht das Zusammenspiel von circadianen Rhythmen und Nährstoffverwertung.',
@@ -2263,7 +2411,7 @@ const DE_BUNDLE: CircadianLocaleBundle = {
         ],
       },
       {
-        badge: 'eTRE · 3–4 Std. Verdauungsschluss',
+        badge: 'eTRE · 3–5 Std. Verdauungsschluss',
         title: '2. Sonnen-Synchronisiertes Intervallfasten (eTRE)',
         lead: 'Richten Sie Ihr Essfenster strikt am natürlichen Tageslicht aus (Early Time-Restricted Eating):',
         accent: 'indigo',
@@ -2271,7 +2419,7 @@ const DE_BUNDLE: CircadianLocaleBundle = {
         protocolSteps: [
           'Frühes 16:8-Modell: Essfenster von 08:00 bis 16:00 Uhr oder 09:00 bis 17:00 Uhr.',
           'Standard 14:10-Modell: Essfenster von 08:00 bis 18:00 Uhr.',
-          'Absoluter Verdauungsschluss: Letzte Kalorienaufnahme mindestens 3 bis 4 Stunden vor dem Zubettgehen.',
+          'Absoluter Verdauungsschluss: Letzte Kalorienaufnahme 3 bis 5 Stunden vor dem Zubettgehen (maximal 5 Stunden), je nach Art der Mahlzeit und persönlichem Stoffwechselzustand.',
         ],
         mechanismsTitle: 'Physiologische Vorteile des Verdauungsschlusses',
         mechanisms: [
@@ -2322,7 +2470,7 @@ const DE_BUNDLE: CircadianLocaleBundle = {
         protocolTitle: 'Circadianes Hydratations-Protokoll',
         protocolSteps: [
           'Hydratations-Front-Loading: Trinken Sie 70–80 % Ihrer täglichen Wassermenge am Morgen und frühen Nachmittag.',
-          'Mineralisierung: Geben Sie Spurenelemente oder eine Prise unraffiniertes Meersalz (oder Himalayasalz) ins Morgenwasser für Zellhydratation und Nebennieren.',
+          'Mineralisierung: Geben Sie Spurenelemente oder eine Prise unraffiniertes Meersalz (keltisches Salz oder Himalayasalz) ins Morgenwasser für Zellhydratation und Nebennieren.',
           'Abendlicher Flüssigkeitsstopp (2 Std. vor Schlaf): Reduzieren Sie Getränke 2 Std. vor dem Zubettgehen deutlich, um Nykturie zu vermeiden.',
         ],
       },
@@ -2338,8 +2486,8 @@ const DE_BUNDLE: CircadianLocaleBundle = {
         accent: 'amber',
         milestones: ['Cortisol-Aufwachreaktion (CAR)', 'Dopaminerge Aktivierung', 'SCN-Synchronisation'],
         items: [
-          { id: 'morning_sun', label: '10–20 Min. ins Freie ohne Sonnenbrille oder Fensterglas.' },
-          { id: 'morning_water', label: '500 ml gefiltertes Wasser mit einer Prise unraffiniertem Meersalz trinken.' },
+          { id: 'morning_sun', label: '15–30 Min. ins Freie (mind. 15, max. 30) ohne Sonnenbrille oder Fensterglas.' },
+          { id: 'morning_water', label: '500 ml gefiltertes Wasser mit einer Prise unraffiniertem Meersalz (keltisches oder Himalayasalz) trinken.' },
           { id: 'morning_movement', label: 'Körperliche Bewegung unter natürlichem Tageslicht ausführen.' },
           { id: 'morning_breakfast', label: 'Protein- und fettreiches Frühstück einnehmen (falls zutreffend).' },
         ],
@@ -2363,8 +2511,8 @@ const DE_BUNDLE: CircadianLocaleBundle = {
         accent: 'orange',
         milestones: ['SCN-Abschlusssignal', 'Kerntemperaturabfall'],
         items: [
-          { id: 'sunset_gaze', label: 'Sonnenuntergang 5–10 Minuten im Freien betrachten.' },
-          { id: 'sunset_fasting', label: 'Letzte Kalorienaufnahme abschließen (Verdauungsschluss 3–4 Std. vor Schlaf).' },
+          { id: 'sunset_gaze', label: 'Sonnenuntergang 10–20 Minuten (mind. 10, max. 20) im Freien betrachten.' },
+          { id: 'sunset_fasting', label: 'Letzte Kalorienaufnahme abschließen (Verdauungsschluss 3–5 Std. vor Schlaf je nach Mahlzeit & Stoffwechsel).' },
           { id: 'sunset_fluids', label: 'Größere Flüssigkeitszufuhr beenden.' },
         ],
       },

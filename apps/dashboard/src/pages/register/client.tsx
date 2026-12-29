@@ -15,7 +15,7 @@ const SPECIAL_CHAR_RE = /[!@#$%^&*()_\-+=\[\]{}|;':",.<>/?`~]/;
 
 const LANDING_URL =
   process.env.NEXT_PUBLIC_WEBSITE_URL ||
-  (process.env.NODE_ENV === 'production' ? 'https://nelhealthcoach.com' : 'http://localhost:3000');
+  (process.env.NODE_ENV === 'production' ? 'https://www.nelhealthcoach.com' : 'http://localhost:3000');
 
 export default function ClientRegisterPage() {
   const router = useRouter();

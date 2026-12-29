@@ -2,7 +2,7 @@
 // Sitemap dinámico de la landing con todas las páginas públicas indexables.
 import type { GetServerSideProps } from 'next';
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.nelhealthcoach.com';
+import { SITE_URL } from '../lib/siteUrl';
 
 const PAGES: Array<{ path: string; changefreq: string; priority: string; lastmod: string }> = [
   { path: '/', changefreq: 'weekly', priority: '1.0', lastmod: '2026-10-10' },

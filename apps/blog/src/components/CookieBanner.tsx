@@ -5,6 +5,7 @@
 
 import React, { useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
+import { LANDING_URL } from '@/lib/links';
 
 const STORAGE_CONSENT_KEY = 'nhc_cookie_consent';
 const ANALYTICS_CONSENT_KEY = 'nhc_consent_analytics';
@@ -89,7 +90,7 @@ export const CookieBanner: React.FC = () => {
                   'Utilizamos cookies técnicas necesarias para el funcionamiento del sitio y, con tu consentimiento, analíticas para optimizar nuestros contenidos educativos.'
                 )}{' '}
                 <a
-                  href="/cookies"
+                  href={`${LANDING_URL}/cookies`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-blue-600 hover:text-blue-800 underline font-medium focus-visible:ring-2 focus-visible:ring-blue-500 rounded outline-none"

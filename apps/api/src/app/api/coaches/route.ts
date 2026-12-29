@@ -64,6 +64,14 @@ async function getHandler(request: NextRequest) {
           isSuspended: c.isSuspended || false,
           trialStatus: c.trialStatus || 'none',
           subscriptionStatus: c.subscriptionStatus || '',
+          accessType: c.accessType || 'standard',
+          isInvitedCoach: Boolean(c.invitedByAdminId) || c.accessType === 'invited_trial',
+          complimentaryMembershipGrantedAt: c.complimentaryMembershipGrantedAt
+            ? new Date(c.complimentaryMembershipGrantedAt).toISOString()
+            : null,
+          complimentaryMembershipExpiresAt: c.complimentaryMembershipExpiresAt
+            ? new Date(c.complimentaryMembershipExpiresAt).toISOString()
+            : null,
           createdAt: c.createdAt,
           clientCount: clientCountMap.get(coachId) || 0,
           stripeConnect: {

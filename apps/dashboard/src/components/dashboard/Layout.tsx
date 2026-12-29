@@ -402,7 +402,7 @@ export default function Layout({ children }: LayoutProps) {
 
       {/* Área principal - 80% */}
       <div className="flex-1 lg:w-4/5 bg-blue-50 overflow-hidden">
-        <div className="h-full overflow-y-auto pt-14 lg:pt-0">
+        <div id="dashboard-main-scroll" className="h-full overflow-y-auto pt-14 lg:pt-0">
           {!isClient && <TrialBanner />}
           {children}
         </div>
