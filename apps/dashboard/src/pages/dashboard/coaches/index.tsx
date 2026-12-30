@@ -336,27 +336,27 @@ export default function CoachesPage() {
         <title>{t('coaches.pageTitle')}</title>
       </Head>
       <Layout>
-        <div className="p-8">
+        <div className="p-4 sm:p-6 lg:p-8">
           {/* Encabezado */}
-          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between mb-6">
-            <div className="flex items-center mb-4 lg:mb-0">
-              <div className="w-12 h-12 bg-gradient-to-br from-orange-500 to-orange-600 rounded-full flex items-center justify-center mr-4 shadow-md">
-                <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between mb-6">
+            <div className="flex items-center gap-3 sm:gap-4 min-w-0">
+              <div className="w-11 h-11 sm:w-12 sm:h-12 bg-gradient-to-br from-orange-500 to-orange-600 rounded-full flex items-center justify-center shrink-0 shadow-md">
+                <svg className="w-5 h-5 sm:w-6 sm:h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z" />
                 </svg>
               </div>
-              <div>
-                <h1 className="text-3xl font-bold text-orange-700">{t('coaches.headerTitle')}</h1>
-                <p className="text-orange-600 mt-1">{t('coaches.headerSubtitle')}</p>
+              <div className="min-w-0">
+                <h1 className="text-2xl sm:text-3xl font-bold text-orange-700 leading-tight">{t('coaches.headerTitle')}</h1>
+                <p className="text-sm sm:text-base text-orange-600 mt-0.5">{t('coaches.headerSubtitle')}</p>
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center justify-end gap-3">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full lg:w-auto">
               {userRole === 'admin' && (
                 <button
                   type="button"
                   onClick={handleOpenInviteModal}
-                  className="inline-flex items-center gap-2 px-4 py-3 rounded-xl bg-gradient-to-r from-[#005B8C] to-sky-600 hover:from-[#004870] hover:to-sky-700 text-white text-sm font-bold shadow-md transition cursor-pointer"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white text-sm font-semibold shadow-md transition cursor-pointer"
                 >
                   <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
@@ -365,12 +365,12 @@ export default function CoachesPage() {
                 </button>
               )}
 
-              <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-xl p-4 border border-orange-200 shadow-sm min-w-[200px]">
-                <div className="text-lg text-gray-700">
+              <div className="w-full sm:w-auto bg-gradient-to-br from-orange-50 to-orange-100 rounded-xl px-4 py-3 border border-orange-200 shadow-sm sm:min-w-[160px] text-center sm:text-left">
+                <div className="text-base sm:text-lg text-gray-700">
                   {t('coaches.totalLabel')} <span className="font-bold text-orange-600 text-xl">{coaches.length}</span>
                 </div>
                 {activeFilterCount > 0 && (
-                  <div className="text-sm text-gray-400 mt-1">
+                  <div className="text-xs text-gray-500 mt-0.5">
                     {t('coaches.showing', { count: filteredCoaches.length })}
                   </div>
                 )}
@@ -380,9 +380,9 @@ export default function CoachesPage() {
 
           {/* Buscador + Filtros */}
           <div className="bg-white rounded-xl shadow-md border border-orange-100 p-4 mb-6">
-            <div className="flex flex-col md:flex-row gap-4">
+            <div className="flex flex-col lg:flex-row gap-3">
               {/* Barra de búsqueda */}
-              <div className="relative flex-1">
+              <div className="relative w-full lg:flex-1">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                   <svg className="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -393,7 +393,7 @@ export default function CoachesPage() {
                   value={search}
                   onChange={(e) => handleSearchChange(e.target.value)}
                   placeholder={t('coaches.searchPlaceholder')}
-                  className="w-full pl-10 pr-10 py-2.5 text-gray-700 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 shadow-sm"
+                  className="w-full pl-10 pr-10 py-2.5 text-sm sm:text-base text-gray-700 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 shadow-sm"
                 />
                 {search && (
                   <button onClick={() => handleSearchChange('')} className="absolute inset-y-0 right-0 pr-3 flex items-center hover:text-gray-600" aria-label={t('coaches.clearSearch')}>
@@ -404,10 +404,10 @@ export default function CoachesPage() {
                 )}
               </div>
 
-              {/* Filtro estado */}
-              <div className="flex gap-2 flex-wrap">
+              {/* Controles de filtro apilados y al 100% en móvil */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:flex lg:flex-nowrap gap-2.5 w-full lg:w-auto">
                 <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as StatusFilter)}
-                  className="px-3 py-2.5 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-orange-500 focus:border-orange-500 bg-white">
+                  className="w-full lg:w-auto px-3 py-2.5 border border-gray-300 rounded-lg text-sm text-gray-700 focus:ring-2 focus:ring-orange-500 focus:border-orange-500 bg-white">
                   <option value="all">{t('coaches.filterAllStatuses')}</option>
                   <option value="active">{t('coaches.filterActive')}</option>
                   <option value="inactive">{t('coaches.filterInactive')}</option>
@@ -416,7 +416,7 @@ export default function CoachesPage() {
 
                 {/* Filtro Stripe */}
                 <select value={stripeFilter} onChange={(e) => setStripeFilter(e.target.value as StripeFilter)}
-                  className="px-3 py-2.5 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-orange-500 focus:border-orange-500 bg-white">
+                  className="w-full lg:w-auto px-3 py-2.5 border border-gray-300 rounded-lg text-sm text-gray-700 focus:ring-2 focus:ring-orange-500 focus:border-orange-500 bg-white">
                   <option value="all">{t('coaches.stripeAll')}</option>
                   <option value="connected">{t('coaches.stripeConnected')}</option>
                   <option value="not_connected">{t('coaches.stripeNotConnected')}</option>
@@ -424,15 +424,15 @@ export default function CoachesPage() {
 
                 {/* Ordenar */}
                 <select value={sortField} onChange={(e) => setSortField(e.target.value as SortField)}
-                  className="px-3 py-2.5 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-orange-500 focus:border-orange-500 bg-white">
+                  className="w-full lg:w-auto px-3 py-2.5 border border-gray-300 rounded-lg text-sm text-gray-700 focus:ring-2 focus:ring-orange-500 focus:border-orange-500 bg-white">
                   <option value="createdAt">{t('coaches.sortCreatedAt')}</option>
                   <option value="firstName">{t('coaches.sortFirstName')}</option>
                   <option value="clientCount">{t('coaches.sortClientCount')}</option>
                 </select>
 
                 <button onClick={() => setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc')}
-                  className="px-3 py-2.5 border border-gray-300 rounded-lg text-sm hover:bg-gray-50 bg-white flex items-center gap-1 text-gray-800">
-                  <svg className={`w-4 h-4 transition-transform ${sortOrder === 'asc' ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  className="w-full lg:w-auto px-3 py-2.5 border border-gray-300 rounded-lg text-sm hover:bg-gray-50 bg-white flex items-center justify-center gap-1.5 text-gray-800 whitespace-nowrap">
+                  <svg className={`w-4 h-4 transition-transform shrink-0 ${sortOrder === 'asc' ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
                   </svg>
                   <span className="font-medium">{sortField === 'createdAt' ? t('coaches.sortOrderRecent') : sortField === 'firstName' ? t('coaches.sortOrderAZ') : t('coaches.sortOrderMost')}</span>
@@ -779,24 +779,34 @@ export default function CoachesPage() {
           </div>
         )}
 
-        {/* Modal de Enlace de 1 Solo Uso para Coach de Prueba */}
+        {/* Modal de Enlace de 1 Solo Uso para Asesor de Prueba */}
         {inviteModalOpen && (
           <div
-            className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4"
+            className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-3 sm:p-4"
             onClick={() => setInviteModalOpen(false)}
           >
             <div
               className="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto"
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="bg-gradient-to-r from-[#00426A] to-[#005B8C] p-6 text-white">
-                <h2 className="text-xl font-extrabold">{t('coaches.inviteModalTitle')}</h2>
-                <p className="text-xs sm:text-sm text-sky-100 mt-1.5 leading-relaxed">
+              <div className="bg-gradient-to-br from-orange-500 to-orange-600 p-5 sm:p-6 text-white relative">
+                <button
+                  type="button"
+                  onClick={() => setInviteModalOpen(false)}
+                  aria-label={t('coaches.closeButton')}
+                  className="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white transition cursor-pointer"
+                >
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+                <h2 className="text-lg sm:text-xl font-bold pr-8">{t('coaches.inviteModalTitle')}</h2>
+                <p className="text-xs sm:text-sm text-orange-100 mt-1.5 leading-relaxed">
                   {t('coaches.inviteModalSubtitle')}
                 </p>
               </div>
 
-              <div className="p-6 space-y-5">
+              <div className="p-4 sm:p-6 space-y-5">
                 <div className="space-y-3">
                   <input
                     type="text"
@@ -804,14 +814,14 @@ export default function CoachesPage() {
                     value={inviteLabel}
                     onChange={(e) => setInviteLabel(e.target.value)}
                     placeholder={t('coaches.inviteLabelPlaceholder')}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm text-gray-800 focus:ring-2 focus:ring-[#005B8C] focus:border-[#005B8C]"
+                    className="w-full px-3.5 py-2.5 rounded-lg border border-gray-300 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
                   />
 
                   <button
                     type="button"
                     disabled={generatingInvite}
                     onClick={() => void handleGenerateInvite()}
-                    className="w-full py-2.5 px-4 rounded-xl bg-[#005B8C] hover:bg-[#004870] text-white font-bold text-sm transition cursor-pointer disabled:opacity-50"
+                    className="w-full py-2.5 px-4 rounded-lg bg-orange-500 hover:bg-orange-600 text-white font-semibold text-sm transition cursor-pointer disabled:opacity-50"
                   >
                     {generatingInvite
                       ? t('coaches.inviteGenerating')
@@ -820,21 +830,21 @@ export default function CoachesPage() {
                 </div>
 
                 {generatedInviteLink && (
-                  <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-4 space-y-2.5">
-                    <p className="text-xs font-bold text-emerald-900">
+                  <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-4 space-y-3 overflow-hidden">
+                    <p className="text-xs font-medium text-emerald-800 leading-relaxed">
                       {t('coaches.inviteWarning')}
                     </p>
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full">
                       <input
                         type="text"
                         readOnly
                         value={generatedInviteLink}
-                        className="flex-1 px-3 py-2 rounded-lg bg-white border border-emerald-300 text-xs text-gray-800 font-mono"
+                        className="w-full min-w-0 sm:flex-1 px-3 py-2 rounded-lg bg-white border border-emerald-300 text-xs text-gray-800 font-mono"
                       />
                       <button
                         type="button"
                         onClick={() => void handleCopyInviteLink(generatedInviteLink)}
-                        className="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shrink-0 cursor-pointer"
+                        className="w-full sm:w-auto px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shrink-0 cursor-pointer transition"
                       >
                         {t('coaches.inviteCopyBtn')}
                       </button>
@@ -843,7 +853,7 @@ export default function CoachesPage() {
                 )}
 
                 <div className="border-t border-gray-100 pt-4 space-y-2.5">
-                  <h3 className="text-xs font-extrabold uppercase tracking-wider text-gray-500">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-gray-500">
                     {t('coaches.inviteRecentTitle')}
                   </h3>
 
@@ -852,7 +862,7 @@ export default function CoachesPage() {
                   ) : invitesList.length === 0 ? (
                     <p className="text-xs text-gray-500">{t('coaches.inviteNoRecent')}</p>
                   ) : (
-                    <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                    <div className="space-y-2 max-h-56 overflow-y-auto pr-0.5">
                       {invitesList.map((inv) => {
                         const statusMap: Record<
                           CoachInviteItem['status'],
@@ -860,19 +870,19 @@ export default function CoachesPage() {
                         > = {
                           active: {
                             label: t('coaches.inviteStatusActive'),
-                            cls: 'bg-emerald-100 text-emerald-800',
+                            cls: 'bg-emerald-100 text-emerald-700',
                           },
                           in_use: {
                             label: t('coaches.inviteStatusInUse'),
-                            cls: 'bg-amber-100 text-amber-800',
+                            cls: 'bg-amber-100 text-amber-700',
                           },
                           used: {
                             label: t('coaches.inviteStatusUsed'),
-                            cls: 'bg-sky-100 text-sky-800',
+                            cls: 'bg-blue-100 text-blue-700',
                           },
                           abandoned: {
                             label: t('coaches.inviteStatusAbandoned'),
-                            cls: 'bg-rose-100 text-rose-800',
+                            cls: 'bg-red-100 text-red-700',
                           },
                           revoked: {
                             label: t('coaches.inviteStatusRevoked'),
@@ -888,7 +898,7 @@ export default function CoachesPage() {
                         return (
                           <div
                             key={inv.id}
-                            className="flex items-center justify-between gap-2 rounded-xl border border-gray-200 px-3 py-2 text-xs"
+                            className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-xl border border-gray-200 p-3 text-xs"
                           >
                             <div className="min-w-0">
                               <p className="font-semibold text-gray-800 truncate">
@@ -898,9 +908,9 @@ export default function CoachesPage() {
                                 {formatShortDate(inv.createdAt)}
                               </p>
                             </div>
-                            <div className="flex items-center gap-2 shrink-0">
+                            <div className="flex items-center justify-between sm:justify-end gap-2 flex-wrap shrink-0">
                               <span
-                                className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${st.cls}`}
+                                className={`px-2.5 py-0.5 rounded-full text-[11px] font-medium ${st.cls}`}
                               >
                                 {st.label}
                               </span>
@@ -909,7 +919,7 @@ export default function CoachesPage() {
                                   type="button"
                                   disabled={revokingInviteId === inv.id}
                                   onClick={() => void handleRevokeInvite(inv.id)}
-                                  className="px-2 py-0.5 rounded-md bg-red-50 hover:bg-red-100 text-red-700 font-bold text-[11px] cursor-pointer disabled:opacity-50"
+                                  className="px-2.5 py-1 rounded-md bg-red-50 hover:bg-red-100 text-red-700 font-semibold text-[11px] cursor-pointer disabled:opacity-50"
                                 >
                                   {t('coaches.inviteRevokeBtn')}
                                 </button>
@@ -925,7 +935,7 @@ export default function CoachesPage() {
                 <button
                   type="button"
                   onClick={() => setInviteModalOpen(false)}
-                  className="w-full py-2.5 bg-gray-100 text-gray-700 rounded-xl hover:bg-gray-200 transition font-semibold text-sm cursor-pointer"
+                  className="w-full py-2.5 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition font-medium text-sm cursor-pointer"
                 >
                   {t('coaches.closeButton')}
                 </button>
