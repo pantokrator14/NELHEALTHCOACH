@@ -7,6 +7,7 @@ import Layout from '@/components/dashboard/Layout';
 import PasswordInput from '@/components/PasswordInput';
 import { useRouter } from 'next/router';
 import { useUserRole } from '@/lib/client-hooks';
+import { ProfilePageSkeleton } from '@/components/ui/SkeletonLoader';
 
 interface CoachProfile {
   id: string;
@@ -35,6 +36,8 @@ interface AccountInfo {
   isActive: boolean;
   trialStatus?: string;
   subscriptionStatus?: string;
+  accessType?: 'standard' | 'invited_trial' | 'complimentary';
+  complimentaryMembershipExpiresAt?: string | null;
   role: string;
   daysRemaining: number;
   subscriptionLabel: string;
@@ -345,6 +348,12 @@ export default function ProfilePage() {
     if (accountInfo.isSuspended) {
       return <span className="px-3 py-1 rounded-full text-xs font-medium bg-amber-100 text-amber-700">Suspendida</span>;
     }
+    if (accountInfo.accessType === 'complimentary' && accountInfo.complimentaryMembershipExpiresAt && new Date(accountInfo.complimentaryMembershipExpiresAt) > new Date()) {
+      return <span className="px-3 py-1 rounded-full text-xs font-medium bg-emerald-100 text-emerald-700">Membresía 1 año gratis</span>;
+    }
+    if (accountInfo.accessType === 'invited_trial') {
+      return <span className="px-3 py-1 rounded-full text-xs font-medium bg-emerald-100 text-emerald-700">Asesor de prueba</span>;
+    }
     if (accountInfo.trialStatus === 'active') {
       return <span className="px-3 py-1 rounded-full text-xs font-medium bg-emerald-100 text-emerald-700">Prueba gratuita</span>;
     }
@@ -360,9 +369,7 @@ export default function ProfilePage() {
   if (loading) {
     return (
       <Layout>
-        <div className="flex items-center justify-center h-full">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
-        </div>
+        <ProfilePageSkeleton />
       </Layout>
     );
   }
@@ -992,11 +999,13 @@ export default function ProfilePage() {
 
           {acctStep === 'options' && accountInfo && (
             <div className="space-y-3">
-              <div className="flex items-center justify-between mb-2">
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                 <p className="text-sm text-gray-600">
-                  {isNearRenewal
-                    ? 'Tu período está por terminar. ¿Qué deseas hacer?'
-                    : `Aún te quedan ${accountInfo.daysRemaining} días. ¿Qué deseas hacer?`}
+                  {accountInfo.accessType === 'invited_trial' || accountInfo.accessType === 'complimentary'
+                    ? accountInfo.subscriptionLabel
+                    : isNearRenewal
+                      ? 'Tu período está por terminar. ¿Qué deseas hacer?'
+                      : `Aún te quedan ${accountInfo.daysRemaining} días. ¿Qué deseas hacer?`}
                 </p>
                 {statusBadge()}
               </div>

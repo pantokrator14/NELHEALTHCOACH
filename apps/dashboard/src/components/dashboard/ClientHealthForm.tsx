@@ -269,16 +269,24 @@ export default function ClientHealthForm({
     return true;
   };
 
+  const scrollFormToTop = () => {
+    const mainScroll = document.getElementById('dashboard-main-scroll');
+    if (mainScroll) {
+      mainScroll.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   const handleNext = () => {
     if (!validateCurrentStep()) return;
     setStep((s) => Math.min(STEP_TITLES.length - 1, s + 1));
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    scrollFormToTop();
   };
 
   const handleBack = () => {
     setError('');
     setStep((s) => Math.max(0, s - 1));
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    scrollFormToTop();
   };
 
   const uploadSingleFile = async (
@@ -409,7 +417,12 @@ export default function ClientHealthForm({
               key={title}
               type="button"
               disabled={idx > step || submitting}
-              onClick={() => idx < step && setStep(idx)}
+              onClick={() => {
+                if (idx < step) {
+                  setStep(idx);
+                  scrollFormToTop();
+                }
+              }}
               title={title}
               className={`h-2 rounded-full transition-all ${
                 idx <= step ? 'bg-white' : 'bg-white/30'

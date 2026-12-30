@@ -9,6 +9,7 @@ import { useRouter } from 'next/router';
 import PasswordInput from '@/components/PasswordInput';
 import { useToast } from '@/components/ui/Toast';
 import { useTranslation } from 'react-i18next';
+import { AuthCardSkeleton } from '@/components/ui/SkeletonLoader';
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
 
@@ -124,14 +125,7 @@ export default function RegisterSuccess() {
   };
 
   if (effectiveVerifying) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-400 via-blue-500 to-blue-600 flex items-center justify-center">
-        <div className="bg-white rounded-2xl shadow-2xl p-8">
-          <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-blue-600 mx-auto" />
-          <p className="text-gray-600 mt-4">Verificando pago...</p>
-        </div>
-      </div>
-    );
+    return <AuthCardSkeleton variant="blue" ariaLabel="Verifying payment" />;
   }
 
   return (

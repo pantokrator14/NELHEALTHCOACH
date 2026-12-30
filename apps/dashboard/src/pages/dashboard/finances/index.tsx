@@ -8,6 +8,7 @@ import { translateApiError } from '@/lib/apiErrorText';
 import { useTranslation } from 'react-i18next';
 import { useRouter } from 'next/router';
 import { useTokenRole, useUserRole } from '@/lib/client-hooks';
+import { FinancesPageSkeleton } from '../../../components/ui/SkeletonLoader';
 
 // ═══════════════════════════════════════════════
 // ─── Types ───
@@ -1525,8 +1526,13 @@ function AdminFinancesPage() {
                 </div>
 
                 {reportLoading ? (
-                  <div className="flex justify-center py-12">
-                    <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-purple-500" />
+                  <div className="space-y-4 py-4 animate-pulse" role="status" aria-label="Loading report">
+                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                      {[1, 2, 3, 4].map((i) => (
+                        <div key={i} className="h-20 bg-gray-100 rounded-lg" />
+                      ))}
+                    </div>
+                    <div className="h-32 bg-gray-100 rounded-lg" />
                   </div>
                 ) : reportData ? (
                   <>
@@ -1803,9 +1809,7 @@ const FinancesPage = () => {
       <>
         <Head><title>{t('finances.title')} - NELHEALTHCOACH</title></Head>
         <Layout>
-          <div className="flex justify-center items-center min-h-[60vh]">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-500" />
-          </div>
+          <FinancesPageSkeleton />
         </Layout>
       </>
     );

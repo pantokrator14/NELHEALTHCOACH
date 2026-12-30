@@ -410,15 +410,18 @@ export default function VideoCallRoom({
 
   if (loading) {
     return (
-      <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-900">
-        <div className="text-center text-white">
-          <div className="animate-spin rounded-full h-16 w-16 border-t-4 border-b-4 border-green-500 mx-auto mb-4" />
-          <p className="text-lg font-medium">
-            Conectando a la videollamada...
-          </p>
-          <p className="text-sm text-gray-400 mt-2">
-            Verificando permisos
-          </p>
+      <div
+        className="fixed inset-0 z-50 flex items-center justify-center bg-gray-900 p-4"
+        role="status"
+        aria-label="Conectando a la videollamada"
+      >
+        <div className="w-full max-w-3xl space-y-4 animate-pulse">
+          <div className="rounded-2xl aspect-video w-full bg-gray-800" />
+          <div className="flex justify-center gap-3">
+            <div className="w-12 h-12 rounded-full bg-gray-800" />
+            <div className="w-12 h-12 rounded-full bg-gray-800" />
+            <div className="w-12 h-12 rounded-full bg-red-900/50" />
+          </div>
         </div>
       </div>
     );

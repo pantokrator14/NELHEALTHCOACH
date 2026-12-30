@@ -1772,7 +1772,22 @@ export default function AIRecommendationsModal({
   if (loading) {
     return (
       <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-        <div className="bg-white rounded-xl p-8"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-500 mx-auto"></div><p className="mt-4 text-gray-600">{t('ai.loadingRecommendations')}</p></div>
+        <div
+          className="bg-white rounded-2xl w-full max-w-2xl p-6 sm:p-8 space-y-5 animate-pulse"
+          role="status"
+          aria-label={t('ai.loadingRecommendations')}
+        >
+          <div className="flex items-center justify-between">
+            <div className="h-7 bg-gray-200 rounded w-56" />
+            <div className="w-8 h-8 bg-gray-200 rounded-full" />
+          </div>
+          <div className="h-4 bg-gray-100 rounded w-3/4" />
+          <div className="space-y-3">
+            <div className="h-20 bg-gray-100 rounded-xl w-full" />
+            <div className="h-20 bg-gray-100 rounded-xl w-full" />
+            <div className="h-20 bg-gray-100 rounded-xl w-full" />
+          </div>
+        </div>
       </div>
     );
   }

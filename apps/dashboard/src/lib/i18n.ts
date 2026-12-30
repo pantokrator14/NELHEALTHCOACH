@@ -824,7 +824,9 @@ const en = {
     cancelConfirm: 'If you cancel now, this invitation link will be permanently invalidated. Continue?',
     submitBtn: 'Create trial coach account',
     submittingBtn: 'Creating account...',
-    successToast: 'Welcome! Your trial coach account is ready.'
+    successToast: 'Welcome! Your trial coach account is ready.',
+    securityNote: 'Your data is encrypted and protected. This private single-use invitation requires no credit card and incurs zero charges.',
+    contractNoChargeNote: 'Private trial invitation: no card verification, no $1 charge, and no automatic billing apply to this account.'
   },
   dashboard: {
     welcome: 'Welcome',
@@ -2442,7 +2444,9 @@ const es = {
     cancelConfirm: 'Si cancelas ahora, este enlace quedará inutilizado de forma permanente. ¿Deseas continuar?',
     submitBtn: 'Crear cuenta de asesor de prueba',
     submittingBtn: 'Creando cuenta...',
-    successToast: '¡Bienvenido! Tu cuenta de asesor de prueba está activa.'
+    successToast: '¡Bienvenido! Tu cuenta de asesor de prueba está activa.',
+    securityNote: 'Tus datos están encriptados y protegidos. Esta invitación privada de un solo uso no requiere tarjeta ni genera ningún cobro.',
+    contractNoChargeNote: 'Invitación privada de prueba: no aplica verificación de tarjeta, cobro de $1 ni renovación automática en esta cuenta.'
   },
   dashboard: {
     welcome: 'Bienvenido',
@@ -4060,7 +4064,9 @@ const fr = {
     cancelConfirm: 'Si vous annulez maintenant, ce lien sera définitivement invalidé. Continuer ?',
     submitBtn: 'Créer mon compte coach test',
     submittingBtn: 'Création du compte...',
-    successToast: 'Bienvenue ! Votre compte coach test est prêt.'
+    successToast: 'Bienvenue ! Votre compte coach test est prêt.',
+    securityNote: 'Vos données sont chiffrées et protégées. Cette invitation privée à usage unique ne nécessite aucune carte bancaire et n’entraîne aucun frais.',
+    contractNoChargeNote: 'Invitation privée de test : aucune vérification de carte, aucun frais de 1 $ et aucun renouvellement automatique.'
   },
   dashboard: {
     welcome: 'Bienvenue',
@@ -5671,7 +5677,9 @@ const it = {
     cancelConfirm: 'Annullando ora, questo link verrà invalidato definitivamente. Continuare?',
     submitBtn: 'Crea account coach di prova',
     submittingBtn: 'Creazione account...',
-    successToast: 'Benvenuto! Il tuo account coach di prova è attivo.'
+    successToast: 'Benvenuto! Il tuo account coach di prova è attivo.',
+    securityNote: 'I tuoi dati sono crittografati e protetti. Questo invito privato monouso non richiede carta di credito né alcun addebito.',
+    contractNoChargeNote: 'Invito privato di prova: nessuna verifica carta, nessun addebito di $1 e nessun rinnovo automatico.'
   },
   dashboard: {
     welcome: 'Benvenuto',
@@ -7282,7 +7290,9 @@ const pt = {
     cancelConfirm: 'Se cancelar agora, este link será invalidado permanentemente. Continuar?',
     submitBtn: 'Criar conta de coach de teste',
     submittingBtn: 'Criando conta...',
-    successToast: 'Bem-vindo! Sua conta de coach de teste está ativa.'
+    successToast: 'Bem-vindo! Sua conta de coach de teste está ativa.',
+    securityNote: 'Seus dados são criptografados e protegidos. Este convite privado de uso único não exige cartão nem gera qualquer cobrança.',
+    contractNoChargeNote: 'Convite privado de teste: não há verificação de cartão, cobrança de $1 nem renovação automática.'
   },
   dashboard: {
     welcome: 'Bem-vindo',
@@ -8893,7 +8903,9 @@ const de = {
     cancelConfirm: 'Wenn du jetzt abbrichst, wird dieser Link dauerhaft ungültig. Fortfahren?',
     submitBtn: 'Test-Coach-Konto erstellen',
     submittingBtn: 'Konto wird erstellt...',
-    successToast: 'Willkommen! Dein Test-Coach-Konto ist aktiv.'
+    successToast: 'Willkommen! Dein Test-Coach-Konto ist aktiv.',
+    securityNote: 'Deine Daten sind verschlüsselt und geschützt. Diese private Einmal-Einladung erfordert keine Kreditkarte und verursacht keine Kosten.',
+    contractNoChargeNote: 'Private Test-Einladung: keine Kartenverifizierung, keine 1-$-Belastung und keine automatische Verlängerung.'
   },
   dashboard: {
     welcome: 'Willkommen',

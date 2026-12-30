@@ -6,8 +6,8 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useRouter } from 'next/router';
 import Head from 'next/head';
-import Image from 'next/image';
 import { useTranslation } from 'react-i18next';
+import { AuthCardSkeleton } from '@/components/ui/SkeletonLoader';
 import CoachContractStep from '@/components/CoachContractStep';
 import CoachRegisterForm, {
   EMPTY_COACH_REGISTER_FORM,
@@ -126,6 +126,11 @@ export default function CoachInviteRegisterPage() {
       cancelled = true;
     };
   }, [router.isReady, rawToken]);
+
+  // Subir siempre al inicio de la ventana al cambiar de paso (contrato -> formulario, etc.)
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, [step]);
 
   // 2. Autodestruir el enlace si se cierra o abandona la pestaña antes de completar el registro
   useEffect(() => {
@@ -256,24 +261,7 @@ export default function CoachInviteRegisterPage() {
         <Head>
           <title>{t('inviteRegister.pageTitle')}</title>
         </Head>
-        <div className="min-h-screen bg-gradient-to-br from-emerald-400 via-emerald-500 to-emerald-600 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-8 flex flex-col items-center gap-4 text-center">
-            <div className="relative w-44 h-14">
-              <Image
-                src="/logo2.png"
-                alt="NELHEALTHCOACH Logo"
-                fill
-                sizes="176px"
-                style={{ objectFit: 'contain' }}
-                priority
-              />
-            </div>
-            <div className="w-10 h-10 border-4 border-emerald-200 border-t-emerald-600 rounded-full animate-spin" />
-            <p className="text-sm font-medium text-gray-600">
-              {t('inviteRegister.validating')}
-            </p>
-          </div>
-        </div>
+        <AuthCardSkeleton variant="emerald" ariaLabel={t('inviteRegister.validating')} />
       </>
     );
   }
@@ -286,6 +274,7 @@ export default function CoachInviteRegisterPage() {
         </Head>
         <CoachContractStep
           isTrial={true}
+          isInvitedTrial={true}
           onAccept={() => {
             setError('');
             setStep('form');
@@ -319,6 +308,7 @@ export default function CoachInviteRegisterPage() {
         inviteNotice={t('inviteRegister.oneTimeNotice')}
         titleOverride={t('inviteRegister.title')}
         subtitleOverride={t('inviteRegister.subtitle')}
+        securityNoteOverride={t('inviteRegister.securityNote')}
         submitLabelOverride={t('inviteRegister.submitBtn')}
         submittingLabelOverride={t('inviteRegister.submittingBtn')}
         cancelLabel={t('inviteRegister.cancelBtn')}

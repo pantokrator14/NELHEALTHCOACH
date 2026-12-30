@@ -9,6 +9,7 @@ import { translateApiError } from '@/lib/apiErrorText';
 
 import Image from 'next/image';
 import { useToast } from '@/components/ui/Toast';
+import { CoachesGridSkeleton } from '@/components/ui/SkeletonLoader';
 
 interface Coach {
   id: string;
@@ -323,9 +324,7 @@ export default function CoachesPage() {
   if (loading) {
     return (
       <Layout>
-        <div className="flex items-center justify-center h-full" aria-label={t('coaches.loadingSpinnerLabel')}>
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-orange-500"></div>
-        </div>
+        <CoachesGridSkeleton />
       </Layout>
     );
   }

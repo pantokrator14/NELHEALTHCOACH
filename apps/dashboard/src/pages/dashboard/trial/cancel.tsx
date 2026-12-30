@@ -92,10 +92,10 @@ export default function TrialCancelPage() {
           )}
 
           {step === 'loading' && (
-            <div className="bg-white rounded-xl shadow-md p-8 text-center">
-              <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-red-600 mx-auto mb-4" />
-              <h2 className="text-xl font-semibold text-gray-700 mb-2">{t('trial.cancel.loading')}</h2>
-              <p className="text-gray-500">{message}</p>
+            <div className="bg-white rounded-xl shadow-md p-8 space-y-4 animate-pulse" role="status" aria-label={t('trial.cancel.loading')}>
+              <div className="w-16 h-16 bg-gray-200 rounded-full mx-auto" />
+              <div className="h-6 bg-gray-200 rounded w-1/2 mx-auto" />
+              <div className="h-4 bg-gray-100 rounded w-3/4 mx-auto" />
             </div>
           )}
 

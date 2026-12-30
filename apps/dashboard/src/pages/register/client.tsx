@@ -23,6 +23,10 @@ export default function ClientRegisterPage() {
   const { showToast, ToastComponent } = useToast();
 
   const [step, setStep] = useState<ClientRegisterStep>('credentials');
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, [step]);
   const [plans, setPlans] = useState<CommercialPlan[]>([]);
   const [selectedPlanId, setSelectedPlanId] = useState<string>('');
 

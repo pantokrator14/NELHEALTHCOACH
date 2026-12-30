@@ -5,6 +5,7 @@ import Head from 'next/head';
 import Layout from '@/components/dashboard/Layout';
 import ClientProfileView from '@/components/dashboard/ClientProfileView';
 import { useUserRole } from '@/lib/client-hooks';
+import { ClientDetailSkeleton } from '@/components/ui/SkeletonLoader';
 
 export default function ClientProfilePage() {
   const router = useRouter();
@@ -30,9 +31,7 @@ export default function ClientProfilePage() {
           <title>Perfil del Cliente - NELHEALTHCOACH</title>
         </Head>
         <Layout>
-          <div className="p-8 flex justify-center items-center min-h-[50vh]">
-            <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-blue-600" />
-          </div>
+          <ClientDetailSkeleton />
         </Layout>
       </>
     );

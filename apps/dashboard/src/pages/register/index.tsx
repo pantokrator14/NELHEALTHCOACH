@@ -34,6 +34,11 @@ export default function Register() {
   const [profilePhotoBase64, setProfilePhotoBase64] = useState<string | null>(null);
   const [passwordDirty, setPasswordDirty] = useState(false);
 
+  // Subir siempre al inicio de la ventana al cambiar de paso (landing -> contrato -> formulario)
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, [step]);
+
   // ── Detectar cancelación desde Stripe ──
 
   useEffect(() => {

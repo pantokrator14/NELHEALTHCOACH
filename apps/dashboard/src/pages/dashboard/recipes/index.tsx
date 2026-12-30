@@ -6,7 +6,7 @@ import Head from 'next/head';
 import RecipeCard from '../../../components/dashboard/RecipeCard';
 import RecipeModal from '../../../components/dashboard/RecipeModal';
 import RecipeDetailModal from '../../../components/dashboard/RecipeDetailModal';
-import { RecipeCardSkeleton } from '../../../components/ui/SkeletonLoader';
+import { RecipeCardSkeleton, ProposalsGridSkeleton } from '../../../components/ui/SkeletonLoader';
 import RecipeFilters, { FilterState, SortOption } from '../../../components/dashboard/RecipeFilters';
 import { useToast } from '../../../components/ui/Toast';
 import { apiClient, type CatalogResponseMeta } from '../../../lib/api';
@@ -539,9 +539,7 @@ const RecipesPage = () => {
             /* Vista de propuestas pendientes */
             <div>
               {proposalsLoading ? (
-                <div className="flex justify-center py-16">
-                  <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-orange-500"></div>
-                </div>
+                <ProposalsGridSkeleton />
               ) : proposals.length === 0 ? (
                 <div className="text-center py-16 bg-gray-50 rounded-2xl border border-gray-200">
                   <div className="text-4xl mb-4">✅</div>

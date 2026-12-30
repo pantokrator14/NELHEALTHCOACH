@@ -136,6 +136,7 @@ interface CoachRegisterFormProps {
   inviteNotice?: string;
   titleOverride?: string;
   subtitleOverride?: string;
+  securityNoteOverride?: string;
   submitLabelOverride?: string;
   submittingLabelOverride?: string;
   cancelLabel?: string;
@@ -158,6 +159,7 @@ export default function CoachRegisterForm({
   inviteNotice,
   titleOverride,
   subtitleOverride,
+  securityNoteOverride,
   submitLabelOverride,
   submittingLabelOverride,
   cancelLabel,
@@ -543,7 +545,7 @@ export default function CoachRegisterForm({
 
           <div className="bg-emerald-50 border border-emerald-200 rounded-lg p-3">
             <p className="text-xs text-emerald-700">
-              <strong>🔒 {t('register.form.securityNote')}</strong>
+              <strong>🔒 {securityNoteOverride || t('register.form.securityNote')}</strong>
             </p>
           </div>
 

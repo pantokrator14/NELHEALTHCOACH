@@ -31,6 +31,11 @@ export default function RequestSessionPage() {
   const [scheduleData, setScheduleData] = useState<ScheduleData | null>(null);
   const [resultMessage, setResultMessage] = useState('');
 
+  // Subir al inicio de la ventana en cada cambio de paso
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, [step]);
+
   // Si venimos con pendingSessionId (desde email del coach), ir directo al pago
   useEffect(() => {
     void (async () => {
