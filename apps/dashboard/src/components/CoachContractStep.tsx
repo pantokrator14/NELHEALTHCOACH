@@ -11,12 +11,19 @@ interface CoachContractStepProps {
   onAccept: () => void;
   onReject: () => void;
   isTrial?: boolean;
+  /** Invitación privada de 1 solo uso: sin tarjeta, sin cobro de $1 ni renovación automática */
+  isInvitedTrial?: boolean;
 }
 
 // Número total de secciones del acuerdo (1..12)
 const TOTAL_SECTIONS = 12;
 
-const CoachContractStep: React.FC<CoachContractStepProps> = ({ onAccept, onReject, isTrial = false }) => {
+const CoachContractStep: React.FC<CoachContractStepProps> = ({
+  onAccept,
+  onReject,
+  isTrial = false,
+  isInvitedTrial = false,
+}) => {
   const { t } = useTranslation();
   const subscriptionAmount = process.env.NEXT_PUBLIC_COACH_SUBSCRIPTION_AMOUNT || '150';
 
@@ -24,7 +31,9 @@ const CoachContractStep: React.FC<CoachContractStepProps> = ({ onAccept, onRejec
   const [confidentialityConsent, setConfidentialityConsent] = useState(false);
   const [autoRenewalConsent, setAutoRenewalConsent] = useState(false);
 
-  const canAccept = termsConsent && confidentialityConsent && autoRenewalConsent;
+  const canAccept = isInvitedTrial
+    ? termsConsent && confidentialityConsent
+    : termsConsent && confidentialityConsent && autoRenewalConsent;
 
   const bgGradient = isTrial
     ? 'from-emerald-400 via-emerald-500 to-emerald-600'
@@ -88,9 +97,15 @@ const CoachContractStep: React.FC<CoachContractStepProps> = ({ onAccept, onRejec
                       {intro && <p className="text-sm mb-2">{intro}</p>}
                       {content && <p className="text-sm">{content}</p>}
                       {price && (
-                        <p className="text-sm mt-1">
-                          <strong>{t('register.contract.section3Price', { amount: subscriptionAmount })}</strong>
-                        </p>
+                        isInvitedTrial ? (
+                          <p className="text-sm mt-2 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-lg px-3 py-2 font-medium">
+                            {t('inviteRegister.contractNoChargeNote')}
+                          </p>
+                        ) : (
+                          <p className="text-sm mt-1">
+                            <strong>{t('register.contract.section3Price', { amount: subscriptionAmount })}</strong>
+                          </p>
+                        )
                       )}
                       {items && items.length > 0 && (
                         <ul className="list-disc list-inside mt-2 text-sm ml-4">
@@ -141,20 +156,22 @@ const CoachContractStep: React.FC<CoachContractStepProps> = ({ onAccept, onRejec
                 </span>
               </label>
 
-              {/* Casilla 3: Renovación y Cancelación */}
-              <label className="flex items-start gap-3 cursor-pointer select-none">
-                <input
-                  type="checkbox"
-                  id="coach-consent-autorenewal"
-                  checked={autoRenewalConsent}
-                  onChange={(e) => setAutoRenewalConsent(e.target.checked)}
-                  className="mt-1 h-5 w-5 rounded border-gray-300 text-blue-600 focus:ring-blue-500 shrink-0"
-                />
-                <span className="text-xs sm:text-sm text-gray-800 leading-snug">
-                  <span className="font-semibold text-blue-950">* </span>
-                  {t('register.contract.checkboxAutoRenewal')}
-                </span>
-              </label>
+              {/* Casilla 3: Renovación y Cancelación (solo para registro con pago/tarjeta) */}
+              {!isInvitedTrial && (
+                <label className="flex items-start gap-3 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    id="coach-consent-autorenewal"
+                    checked={autoRenewalConsent}
+                    onChange={(e) => setAutoRenewalConsent(e.target.checked)}
+                    className="mt-1 h-5 w-5 rounded border-gray-300 text-blue-600 focus:ring-blue-500 shrink-0"
+                  />
+                  <span className="text-xs sm:text-sm text-gray-800 leading-snug">
+                    <span className="font-semibold text-blue-950">* </span>
+                    {t('register.contract.checkboxAutoRenewal')}
+                  </span>
+                </label>
+              )}
 
               {!canAccept && (
                 <p className="text-xs text-amber-700 font-medium pt-1">

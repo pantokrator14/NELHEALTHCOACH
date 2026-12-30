@@ -7,6 +7,7 @@ import Layout from '@/components/dashboard/Layout';
 import ClientProfileView from '@/components/dashboard/ClientProfileView';
 import { apiClient } from '@/lib/api';
 import { useClientIdFromToken, useUserRole } from '@/lib/client-hooks';
+import { ClientDetailSkeleton } from '@/components/ui/SkeletonLoader';
 
 export default function MyClientProfilePage() {
   const router = useRouter();
@@ -57,10 +58,7 @@ export default function MyClientProfilePage() {
           <title>{t('clientProfile.pageTitle')}</title>
         </Head>
         <Layout>
-          <div className="p-8 flex flex-col items-center justify-center min-h-[50vh] gap-3">
-            <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-blue-600" />
-            <p className="text-sm text-gray-500">{t('clientProfile.loading')}</p>
-          </div>
+          <ClientDetailSkeleton />
         </Layout>
       </>
     );

@@ -73,21 +73,12 @@ export default function TrialVerifyCard() {
           </div>
 
           {shownStatus === 'verifying' && (
-            <>
-              <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-emerald-600 mx-auto mb-4" />
-              <h1 className="text-xl font-bold text-emerald-700 mb-2">
-                {t('trial.verifyCard.verifying')}
-              </h1>
-              <p className="text-gray-600 text-sm mb-4">
-                {shownMessage}
-              </p>
-              <p className="text-xs text-gray-400 mb-1">
-                {t('trial.verifyCard.refundNote')}
-              </p>
-              <p className="text-xs text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-lg p-2.5 mt-2 text-left leading-relaxed">
-                ℹ️ {t('trial.verifyCard.trialTermsNote')}
-              </p>
-            </>
+            <div className="space-y-4 animate-pulse" role="status" aria-label={t('trial.verifyCard.verifying')}>
+              <div className="h-6 bg-emerald-100 rounded w-3/4 mx-auto" />
+              <div className="h-4 bg-gray-200 rounded w-full" />
+              <div className="h-4 bg-gray-100 rounded w-5/6 mx-auto" />
+              <div className="h-14 bg-emerald-50 border border-emerald-100 rounded-lg w-full" />
+            </div>
           )}
 
           {shownStatus === 'success' && (

@@ -7,6 +7,7 @@ import { useRouter } from 'next/router';
 import { useTranslation } from 'react-i18next';
 import Layout from '@/components/dashboard/Layout';
 import { useToast } from '@/components/ui/Toast';
+import { ScannerPageSkeleton } from '@/components/ui/SkeletonLoader';
 import { useUserRole } from '@/lib/client-hooks';
 import { apiClient, type ClientPortalData } from '@/lib/api';
 import type { NutritionAnalysisResult } from '../../../../../packages/types/src/nutrition-types';
@@ -149,9 +150,7 @@ export default function NutritionalScannerPage() {
   if (checkingAccess) {
     return (
       <Layout>
-        <div className="p-8 flex items-center justify-center min-h-[60vh]">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-amber-600" />
-        </div>
+        <ScannerPageSkeleton />
       </Layout>
     );
   }

@@ -204,6 +204,11 @@ const FormPage: React.FC = () => {
   }, [router.isReady, router.query.coach, router.query.payment, router.query.free, router.query.session_id]);
 
   const nextStep = () => { setStep(step + 1); window.scrollTo(0, 0); };
+
+  // Garantiza subir al inicio de la ventana en cualquier transición de paso
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, [step]);
   const prevStep = () => {
     const newStep = step - 1;
     // En modo gratuito: saltar PaymentStep (índice 1) al ir hacia atrás

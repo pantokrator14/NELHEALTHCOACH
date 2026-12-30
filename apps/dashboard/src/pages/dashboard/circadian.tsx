@@ -15,6 +15,7 @@ import {
   TemperatureCurveDiagram,
 } from '@/components/dashboard/CircadianDiagrams';
 import { useToast } from '@/components/ui/Toast';
+import { CircadianPageSkeleton } from '@/components/ui/SkeletonLoader';
 import { useUserRole } from '@/lib/client-hooks';
 import {
   apiClient,
@@ -461,9 +462,7 @@ export default function CircadianBiologyLibraryPage() {
   if (!userRole || !accessChecked || !progress) {
     return (
       <Layout>
-        <div className="min-h-[60vh] flex items-center justify-center">
-          <div className="w-10 h-10 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin" />
-        </div>
+        <CircadianPageSkeleton />
       </Layout>
     );
   }

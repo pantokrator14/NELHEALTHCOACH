@@ -8,6 +8,7 @@ import ExerciseModal from '../../../components/dashboard/ExerciseModal';
 import ExerciseDetailModal from '../../../components/dashboard/ExerciseDetailModal';
 import ExerciseFilters, { ExerciseFilterState } from '../../../components/dashboard/ExerciseFilters';
 import { useToast } from '../../../components/ui/Toast';
+import { ExercisesGridSkeleton, ProposalsGridSkeleton } from '../../../components/ui/SkeletonLoader';
 import { apiClient, Exercise, type CatalogResponseMeta } from '../../../lib/api';
 import { translateApiError } from '@/lib/apiErrorText';
 
@@ -368,18 +369,7 @@ const ExercisesPage = () => {
   if (loading) {
     return (
       <Layout>
-        <div className="p-8">
-          <div className="flex flex-col items-center justify-center h-96">
-            <div className="relative">
-              <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-teal-500"></div>
-              <div className="absolute inset-0 flex items-center justify-center">
-                <div className="w-8 h-8 bg-teal-100 rounded-full"></div>
-              </div>
-            </div>
-            <p className="mt-6 text-lg text-gray-700 font-medium">{t('exercises.loadingText')}</p>
-            <p className="text-gray-500">{t('exercises.loadingWait')}</p>
-          </div>
-        </div>
+        <ExercisesGridSkeleton />
       </Layout>
     );
   }
@@ -490,9 +480,7 @@ const ExercisesPage = () => {
           {activeTab === 'pending' ? (
             <div>
               {proposalsLoading ? (
-                <div className="flex justify-center py-16">
-                  <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-orange-500"></div>
-                </div>
+                <ProposalsGridSkeleton />
               ) : proposals.length === 0 ? (
                 <div className="text-center py-16 bg-gray-50 rounded-2xl border border-gray-200">
                   <div className="text-4xl mb-4">✅</div>

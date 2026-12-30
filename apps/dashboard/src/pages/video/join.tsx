@@ -14,6 +14,7 @@ import Head from 'next/head';
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import { getDateLocale } from '@/lib/locale';
+import { VideoRoomSkeleton } from '@/components/ui/SkeletonLoader';
 
 // Carga dinámica porque LiveKit solo funciona en el cliente
 const VideoCallRoom = dynamic(
@@ -145,17 +146,9 @@ export default function ClientVideoJoinPage() {
       </Head>
 
       {shownState.status === 'loading' || shownState.status === 'validating' ? (
-        <div className="min-h-screen flex items-center justify-center bg-gray-50">
-          <div className="text-center">
-            <div className="animate-spin rounded-full h-16 w-16 border-t-4 border-b-4 border-blue-600 mx-auto mb-4" />
-            <p className="text-lg font-medium text-gray-700">
-              {shownState.status === 'loading' ? t('videoJoin.loading') : t('videoJoin.validating')}
-            </p>
-            <p className="text-sm text-gray-500 mt-2">
-              {t('videoJoin.verifyingSession')}
-            </p>
-          </div>
-        </div>
+        <VideoRoomSkeleton
+          label={shownState.status === 'loading' ? t('videoJoin.loading') : t('videoJoin.validating')}
+        />
       ) : shownState.status === 'ready' ? (
         <VideoCallRoom
           roomName={shownState.roomName}

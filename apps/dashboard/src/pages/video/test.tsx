@@ -8,6 +8,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { useRouter } from 'next/router';
 import dynamic from 'next/dynamic';
 import Head from 'next/head';
+import { VideoRoomSkeleton } from '@/components/ui/SkeletonLoader';
 
 // ── Componentes LiveKit (dinámicos, solo cliente) ──
 
@@ -482,17 +483,7 @@ export default function TestVideoPage() {
           <title>Conectando... | NELHealthCoach</title>
           <meta name="robots" content="noindex, nofollow" />
         </Head>
-        <div className="min-h-screen flex items-center justify-center bg-gray-950">
-          <div className="text-center text-white">
-            <div className="animate-spin rounded-full h-20 w-20 border-t-4 border-b-4 border-green-500 mx-auto mb-6" />
-            <p className="text-xl font-medium">
-              Conectando como {state.role}...
-            </p>
-            <p className="text-sm text-gray-500 mt-2 font-mono">
-              Sala: {roomName}
-            </p>
-          </div>
-        </div>
+        <VideoRoomSkeleton dark label={`Connecting as ${state.role}`} />
       </>
     );
   }
