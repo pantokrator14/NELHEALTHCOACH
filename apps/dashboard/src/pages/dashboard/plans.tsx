@@ -262,7 +262,7 @@ export default function ClientPlansPage() {
       <Layout>
         <div className="p-4 md:p-6 xl:p-8 max-w-[1440px] mx-auto">
           {/* Cintillo superior */}
-          <div className="bg-gradient-to-r from-emerald-600 to-teal-700 text-white rounded-2xl p-5 md:p-6 mb-6 shadow-md">
+          <div data-tour="client-plans-header" className="bg-gradient-to-r from-emerald-600 to-teal-700 text-white rounded-2xl p-5 md:p-6 mb-6 shadow-md">
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
               <div>
                 <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-white/20 uppercase tracking-wider mb-2">
@@ -323,7 +323,7 @@ export default function ClientPlansPage() {
               ))}
             </div>
           ) : (
-            <div>
+            <div data-tour="client-plans-grid">
               <div className="flex items-center justify-between mb-3">
                 <h2 className="text-sm font-bold uppercase tracking-wider text-gray-500">
                   {t('clientPlans.availablePrograms')}

@@ -589,12 +589,14 @@ const RecipesPage = () => {
             /* Vista normal de recetas */
             <>
           {/* Filtros */}
-          <RecipeFilters
-            recipes={recipes}
-            activeFilters={filters}
-            onFilterChange={setFilters}
-            onReset={handleResetFilters}
-          />
+          <div data-tour="recipes-filters">
+            <RecipeFilters
+              recipes={recipes}
+              activeFilters={filters}
+              onFilterChange={setFilters}
+              onReset={handleResetFilters}
+            />
+          </div>
 
            {/* Botones de acciones */}
           {!isClientView && (
@@ -625,6 +627,7 @@ const RecipesPage = () => {
               )}
             </div>
             <button
+              data-tour="recipes-create-btn"
               onClick={handleCreateRecipe}
               className="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-3 bg-gradient-to-r from-green-600 to-green-700 text-white rounded-lg hover:from-green-700 hover:to-green-800 transition-all transform hover:scale-105 shadow-md font-medium"
             >
@@ -675,6 +678,7 @@ const RecipesPage = () => {
           </div>
 
           {/* Grid de recetas */}
+          <div data-tour="recipes-grid">
           {filteredAndSortedRecipes.length > 0 ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
               {filteredAndSortedRecipes.map((recipe) => (
@@ -722,6 +726,7 @@ const RecipesPage = () => {
               )}
             </div>
           )}
+          </div>
 
         </>
           )}

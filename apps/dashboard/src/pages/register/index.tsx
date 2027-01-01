@@ -5,10 +5,13 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import CoachContractStep from '@/components/CoachContractStep';
+import AdvisorMethodologyStep from '@/components/AdvisorMethodologyStep';
 import CoachRegisterForm, {
   EMPTY_COACH_REGISTER_FORM,
   type CoachRegisterFormData,
 } from '@/components/CoachRegisterForm';
+import type { AdvisorMethodologyPreferences } from '@/lib/api';
+import { DEFAULT_METHODOLOGY_PREFS } from '@/lib/methodologyContent';
 import { useToast } from '@/components/ui/Toast';
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
@@ -19,7 +22,7 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
  */
 const COACH_CONTRACT_VERSION = '1.0';
 
-type RegisterStep = 'landing' | 'contract' | 'form' | 'verify-email';
+type RegisterStep = 'landing' | 'contract' | 'methodology' | 'form' | 'verify-email';
 
 export default function Register() {
   const router = useRouter();
@@ -29,6 +32,9 @@ export default function Register() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState<CoachRegisterFormData>(EMPTY_COACH_REGISTER_FORM);
+  const [methodologyPrefs, setMethodologyPrefs] = useState<AdvisorMethodologyPreferences>({
+    ...DEFAULT_METHODOLOGY_PREFS,
+  });
   const [canceled, setCanceled] = useState(false);
   const [profilePhotoPreview, setProfilePhotoPreview] = useState<string | null>(null);
   const [profilePhotoBase64, setProfilePhotoBase64] = useState<string | null>(null);
@@ -47,6 +53,14 @@ export default function Register() {
       await Promise.resolve(); // frontera async (set-state-in-effect)
       setCanceled(true);
       const saved = sessionStorage.getItem('registerFormData');
+      const savedMeth = sessionStorage.getItem('registerMethodologyPrefs');
+      if (savedMeth) {
+        try {
+          setMethodologyPrefs({ ...DEFAULT_METHODOLOGY_PREFS, ...JSON.parse(savedMeth) });
+        } catch {
+          /* ignore */
+        }
+      }
       if (saved) {
         try {
           setFormData(JSON.parse(saved));
@@ -68,12 +82,12 @@ export default function Register() {
     setStep('contract');
   };
 
-  // ── Contrato: aceptar → formulario directamente ──
+  // ── Contrato: aceptar → preferencias metodológicas (opcional) ──
 
   const handleContractAccept = () => {
     setCanceled(false);
     setError('');
-    setStep('form');
+    setStep('methodology');
   };
 
   const handleContractReject = () => {
@@ -101,11 +115,11 @@ export default function Register() {
     if (!file) return;
 
     if (!file.type.startsWith('image/')) {
-      setError('Selecciona un archivo de imagen válido');
+      setError(t('register.errors.invalidImage'));
       return;
     }
     if (file.size > 5 * 1024 * 1024) {
-      setError('La imagen no debe superar los 5 MB');
+      setError(t('register.errors.imageTooLarge'));
       return;
     }
 
@@ -144,9 +158,11 @@ export default function Register() {
       profilePhoto: profilePhotoBase64 || undefined,
       contractAccepted: true,
       contractVersion: COACH_CONTRACT_VERSION,
+      methodologyPreferences: methodologyPrefs,
     };
 
     sessionStorage.setItem('registerFormData', JSON.stringify(formData));
+    sessionStorage.setItem('registerMethodologyPrefs', JSON.stringify(methodologyPrefs));
 
     try {
       const response = await fetch(`${API_BASE_URL}/api/auth/trial-register`, {
@@ -166,6 +182,7 @@ export default function Register() {
       }
 
       sessionStorage.removeItem('registerFormData');
+      sessionStorage.removeItem('registerMethodologyPrefs');
 
       if (result.data?.checkoutUrl) {
         window.location.href = result.data.checkoutUrl;
@@ -205,13 +222,13 @@ export default function Register() {
                 />
               </div>
               <h1 className="text-2xl sm:text-3xl font-bold text-emerald-700 mb-3">
-                Prueba NELHEALTHCOACH gratis
+                {t('register.landing.title')}
               </h1>
               <p className="text-gray-600 mb-2">
-                Accede a todas las funciones durante <strong>30 días sin costo</strong>.
+                {t('register.landing.subtitlePrefix')}<strong>{t('register.landing.subtitleHighlight')}</strong>{t('register.landing.subtitleSuffix')}
               </p>
               <p className="text-gray-500 text-sm mb-6">
-                Solo necesitas verificar tu tarjeta ($1 reembolsable). Sin compromiso, cancela cuando quieras.
+                {t('register.landing.cardNote')}
               </p>
 
               <div className="bg-emerald-50 rounded-xl p-4 mb-6 text-left">
@@ -220,25 +237,25 @@ export default function Register() {
                     <svg className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                     </svg>
-                    <span>Gestiona tus clientes y su historial de salud</span>
+                    <span>{t('register.landing.bullet1')}</span>
                   </li>
                   <li className="flex items-start gap-2">
                     <svg className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                     </svg>
-                    <span>Crea planes de alimentación y ejercicio con IA</span>
+                    <span>{t('register.landing.bullet2')}</span>
                   </li>
                   <li className="flex items-start gap-2">
                     <svg className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                     </svg>
-                    <span>Recomendaciones personalizadas para cada cliente</span>
+                    <span>{t('register.landing.bullet3')}</span>
                   </li>
                   <li className="flex items-start gap-2">
                     <svg className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                     </svg>
-                    <span>Panel de control profesional e intuitivo</span>
+                    <span>{t('register.landing.bullet4')}</span>
                   </li>
                 </ul>
               </div>
@@ -247,18 +264,18 @@ export default function Register() {
                 onClick={handleStartTrial}
                 className="w-full bg-emerald-600 text-white py-3.5 rounded-xl hover:bg-emerald-700 transition font-semibold text-lg shadow-lg hover:shadow-xl cursor-pointer"
               >
-                Comenzar prueba gratuita →
+                {t('register.landing.startBtn')}
               </button>
 
               <p className="text-xs text-gray-400 mt-3">
-                Sin cargo hoy. Cancela en cualquier momento.
+                {t('register.landing.noChargeToday')}
               </p>
 
               <div className="mt-6 pt-4 border-t border-gray-100">
                 <p className="text-sm text-gray-500">
-                  ¿Ya tienes una cuenta?{' '}
+                  {t('register.landing.alreadyHaveAccount')}{' '}
                   <Link href="/login" className="text-emerald-600 hover:text-emerald-800 font-medium">
-                    Iniciar sesión
+                    {t('register.landing.loginLink')}
                   </Link>
                 </p>
               </div>
@@ -275,6 +292,24 @@ export default function Register() {
           />
         );
 
+      case 'methodology':
+        return (
+          <AdvisorMethodologyStep
+            mode="step"
+            value={methodologyPrefs}
+            onChange={setMethodologyPrefs}
+            onContinue={() => {
+              setError('');
+              setStep('form');
+            }}
+            onSkip={() => {
+              setError('');
+              setStep('form');
+            }}
+            onBack={() => setStep('contract')}
+          />
+        );
+
       case 'form':
         return (
           <CoachRegisterForm
@@ -286,7 +321,7 @@ export default function Register() {
             passwordDirty={passwordDirty}
             loading={loading}
             canceled={canceled}
-            onBack={() => setStep('contract')}
+            onBack={() => setStep('methodology')}
           />
         );
 
@@ -312,19 +347,19 @@ export default function Register() {
               </div>
 
               <h1 className="text-xl font-bold text-emerald-700 mb-2">
-                Revisa tu correo electrónico
+                {t('register.verifyEmail.title')}
               </h1>
               <p className="text-gray-600 text-sm mb-4">
-                Te hemos enviado un enlace de verificación a{' '}
+                {t('register.verifyEmail.sentTo')}{' '}
                 <strong className="text-emerald-700">{formData.email}</strong>.
               </p>
               <p className="text-gray-500 text-xs mb-6">
-                Haz clic en el enlace del correo para verificar tu cuenta y luego inicia sesión. Si no lo ves, revisa la carpeta de spam.
+                {t('register.verifyEmail.instructions')}
               </p>
 
               <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 mb-6">
                 <p className="text-xs text-amber-700">
-                  <strong>💡 Importante:</strong> La prueba gratuita comienza cuando verifiques tu correo y actives tu cuenta. Revisa tu bandeja de entrada.
+                  <strong>💡 {t('register.verifyEmail.importantLabel')}</strong> {t('register.verifyEmail.importantNote')}
                 </p>
               </div>
 
@@ -332,16 +367,16 @@ export default function Register() {
                 href="/login"
                 className="inline-block bg-emerald-600 text-white px-6 py-3 rounded-lg hover:bg-emerald-700 transition font-medium text-sm w-full"
               >
-                Ir a iniciar sesión
+                {t('register.verifyEmail.goToLogin')}
               </Link>
 
               <p className="text-xs text-gray-400 mt-4">
-                ¿No recibiste el correo? Revisa tu carpeta de spam o{' '}
+                {t('register.verifyEmail.didNotReceive')}{' '}
                 <button
                   onClick={() => window.location.reload()}
                   className="text-emerald-600 hover:text-emerald-800 underline"
                 >
-                  intenta de nuevo
+                  {t('register.verifyEmail.tryAgain')}
                 </button>
               </p>
             </div>

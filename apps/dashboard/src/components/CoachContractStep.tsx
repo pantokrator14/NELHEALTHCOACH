@@ -120,10 +120,10 @@ const CoachContractStep: React.FC<CoachContractStepProps> = ({
               </div>
             </div>
 
-            {/* Casillas de consentimiento independientes para Coaches */}
+            {/* Casillas de consentimiento independientes para Asesores */}
             <div className="bg-gray-50 border border-gray-200 rounded-xl p-5 mb-6 space-y-4">
               <h3 className={`text-sm font-bold ${accentColor} uppercase tracking-wide`}>
-                Consentimientos y Compromisos Regulatorios
+                {t('register.contract.consentsHeading')}
               </h3>
 
               {/* Casilla 1: Términos y Contrato */}

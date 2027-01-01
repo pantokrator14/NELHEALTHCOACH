@@ -164,7 +164,7 @@ export default function NutritionalScannerPage() {
         <ToastComponent />
         <div className="p-4 sm:p-6 lg:p-8 max-w-5xl mx-auto space-y-6">
           {/* Header */}
-          <div className="bg-gradient-to-br from-amber-500 via-orange-500 to-emerald-600 rounded-2xl p-6 sm:p-8 text-white shadow-lg">
+          <div data-tour="client-scanner-header" className="bg-gradient-to-br from-amber-500 via-orange-500 to-emerald-600 rounded-2xl p-6 sm:p-8 text-white shadow-lg">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
               <div>
                 <p className="text-xs uppercase tracking-wider font-semibold text-amber-100">
@@ -220,6 +220,7 @@ export default function NutritionalScannerPage() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
             {/* Upload panel */}
             <form
+              data-tour="client-scanner-upload"
               onSubmit={handleAnalyze}
               className="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-gray-200 p-5 sm:p-6 space-y-5"
             >

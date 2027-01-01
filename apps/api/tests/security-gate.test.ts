@@ -457,6 +457,106 @@ async function main() {
       /ClinicalNoteCallout/.test(circadianPage) &&
       /resolveCurrentCircadianBlock/.test(circadianPage),
   );
+
+  // ═══ 14. Guía Interactiva Spotlight para Asesores (seguridad y persistencia) ═══
+  section('14. Guía Interactiva Spotlight para Asesores (seguridad y persistencia)');
+  const authMeRoute = fs.readFileSync(path.join(API_DIR, 'auth/me/route.ts'), 'utf-8');
+  const spotlightTourComp = fs.readFileSync(
+    path.join(dashboardSrcDir, 'components/dashboard/AdvisorSpotlightTour.tsx'),
+    'utf-8',
+  );
+  const tourContentFile = fs.readFileSync(
+    path.join(dashboardSrcDir, 'lib/advisorTourContent.ts'),
+    'utf-8',
+  );
+
+  check(
+    'auth/me valida estrictamente onboardingTourDismissed como booleano y lo expone en GET/PUT',
+    /typeof body\.onboardingTourDismissed === 'boolean'/.test(authMeRoute) &&
+      /onboardingTourDismissed:\s*Boolean\(coach\.onboardingTourDismissed\)/.test(authMeRoute),
+  );
+  check(
+    'AdvisorSpotlightTour sin dangerouslySetInnerHTML, con control por teclado (Escape/ArrowRight/ArrowLeft) y auto-inicio exclusivo para role === coach',
+    !/dangerouslySetInnerHTML/.test(spotlightTourComp) &&
+      /e\.key === 'Escape'/.test(spotlightTourComp) &&
+      /e\.key === 'ArrowRight'/.test(spotlightTourComp) &&
+      /e\.key === 'ArrowLeft'/.test(spotlightTourComp) &&
+      /role !== 'coach'/.test(spotlightTourComp),
+  );
+  check(
+    'advisorTourContent cubre los 6 idiomas (es, en, fr, it, pt, de) y usa asesor/asesores en español',
+    /es:\s*ES/.test(tourContentFile) &&
+      /en:\s*EN/.test(tourContentFile) &&
+      /fr:\s*FR/.test(tourContentFile) &&
+      /it:\s*IT/.test(tourContentFile) &&
+      /pt:\s*PT/.test(tourContentFile) &&
+      /de:\s*DE/.test(tourContentFile) &&
+      /asesor/i.test(tourContentFile),
+  );
+
+  // ═══ 15. Guía Spotlight para Clientes + Preferencias Metodológicas IA (OWASP LLM01) ═══
+  section('15. Guía Spotlight para Clientes y Preferencias Metodológicas IA (OWASP LLM01)');
+  const clientPortalMeRoute = fs.readFileSync(path.join(API_DIR, 'client-portal/me/route.ts'), 'utf-8');
+  const clientSpotlightComp = fs.readFileSync(
+    path.join(dashboardSrcDir, 'components/dashboard/ClientSpotlightTour.tsx'),
+    'utf-8',
+  );
+  const clientTourContent = fs.readFileSync(
+    path.join(dashboardSrcDir, 'lib/clientTourContent.ts'),
+    'utf-8',
+  );
+  const methodologyLib = fs.readFileSync(path.join(LIB_DIR, 'advisor-methodology.ts'), 'utf-8');
+  const compositeLib = fs.readFileSync(path.join(LIB_DIR, 'composite-recommendation.ts'), 'utf-8');
+  const promptInjLib = fs.readFileSync(path.join(LIB_DIR, 'security/promptInjection.ts'), 'utf-8');
+  const trialRegisterRoute = fs.readFileSync(path.join(API_DIR, 'auth/trial-register/route.ts'), 'utf-8');
+  const methodologyStepComp = fs.readFileSync(
+    path.join(dashboardSrcDir, 'components/AdvisorMethodologyStep.tsx'),
+    'utf-8',
+  );
+
+  check(
+    'client-portal/me PUT protege con requireRateLimit, requireClientAuth, secureRoute, validación booleana y private, no-store',
+    /export const PUT = apiHandler\(putHandler\)/.test(clientPortalMeRoute) &&
+      /requireRateLimit/.test(clientPortalMeRoute) &&
+      /requireClientAuth/.test(clientPortalMeRoute) &&
+      /secureRoute/.test(clientPortalMeRoute) &&
+      /typeof body\.onboardingTourDismissed [=!]== 'boolean'/.test(clientPortalMeRoute) &&
+      /private, no-store/.test(clientPortalMeRoute),
+  );
+  check(
+    'ClientSpotlightTour sin dangerouslySetInnerHTML, con control por teclado y 6 idiomas en clientTourContent',
+    !/dangerouslySetInnerHTML/.test(clientSpotlightComp) &&
+      /e\.key === 'Escape'/.test(clientSpotlightComp) &&
+      /e\.key === 'ArrowRight'/.test(clientSpotlightComp) &&
+      /e\.key === 'ArrowLeft'/.test(clientSpotlightComp) &&
+      /es:\s*ES/.test(clientTourContent) &&
+      /de:\s*DE/.test(clientTourContent),
+  );
+  check(
+    'advisor-methodology valida con Zod strict, scanForPromptInjection, patrones prohibidos y devuelve vacío si es predeterminado',
+    /\.strict\(\)/.test(methodologyLib) &&
+      /scanForPromptInjection/.test(methodologyLib) &&
+      /FORBIDDEN_RULE_PATTERNS/.test(methodologyLib) &&
+      /if \(!raw \|\| !hasCustomMethodology\(raw\)\) return ''/.test(methodologyLib) &&
+      /SIEMPRE prevalecen/.test(methodologyLib),
+  );
+  check(
+    'promptInjection.ts incluye patrones en español contra evasión de instrucciones y restricciones médicas',
+    /es-ignore-instructions/.test(promptInjLib) &&
+      /es-medical-guardrail-bypass/.test(promptInjLib),
+  );
+  check(
+    'composite-recommendation inyecta <advisor_style_profile> solo en Fase 2 y mantiene System Prompt base intacto sin preferencias',
+    /buildSafeAdvisorMethodologyBlock\(input\.advisorMethodology\)/.test(compositeLib) &&
+      /advisorMethodologyBlock\s*\?\s*`\$\{systemBase\}/.test(compositeLib),
+  );
+  check(
+    'auth/me, trial-register e invite/register validan methodologyPreferences con validateAndSanitizeMethodology y sin dangerouslySetInnerHTML en UI',
+    /validateAndSanitizeMethodology/.test(authMeRoute) &&
+      /validateAndSanitizeMethodology/.test(trialRegisterRoute) &&
+      /validateAndSanitizeMethodology/.test(inviteRegisterRoute) &&
+      !/dangerouslySetInnerHTML/.test(methodologyStepComp),
+  );
 }
 
 main()

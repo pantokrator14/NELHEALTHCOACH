@@ -8,7 +8,7 @@ import Image from 'next/image';
 import { useTranslation } from 'react-i18next';
 
 export const COACH_TIMEZONE_OPTIONS = [
-  { value: '', label: 'Seleccionar zona horaria' },
+  { value: '', label: '' },
   // Norteamérica
   { value: 'America/New_York', label: 'Nueva York (EST)' },
   { value: 'America/Chicago', label: 'Chicago (CST)' },
@@ -217,7 +217,7 @@ export default function CoachRegisterForm({
 
         {canceled && (
           <div className="bg-amber-50 border border-amber-200 text-amber-800 px-4 py-3 rounded-lg text-sm mb-4">
-            El pago fue cancelado. Tus datos están seguros, puedes intentarlo de nuevo.
+            {t('register.form.paymentCanceled')}
           </div>
         )}
 
@@ -240,7 +240,7 @@ export default function CoachRegisterForm({
                 {profilePhotoPreview ? (
                   <Image
                     src={profilePhotoPreview}
-                    alt="Foto de perfil"
+                    alt={t('register.form.photoAlt')}
                     fill
                     unoptimized
                     sizes="96px"
@@ -263,7 +263,7 @@ export default function CoachRegisterForm({
                 )}
               </div>
               <span className="block mt-1.5 text-xs text-gray-500 text-center">
-                {profilePhotoPreview ? 'Cambiar foto' : 'Agregar foto'}
+                {profilePhotoPreview ? t('register.form.changePhoto') : t('register.form.addPhoto')}
               </span>
             </button>
             <input
@@ -366,7 +366,7 @@ export default function CoachRegisterForm({
             />
             {passwordDirty && (
               <div className="mt-2 space-y-1">
-                <p className="text-xs text-gray-500 font-medium">La contraseña debe tener:</p>
+                <p className="text-xs text-gray-500 font-medium">{t('register.form.passwordRulesTitle')}</p>
                 <div className="flex items-center gap-1.5">
                   <span
                     className={`text-xs ${
@@ -380,7 +380,7 @@ export default function CoachRegisterForm({
                       formData.password.length >= 12 ? 'text-green-600' : 'text-gray-500'
                     }`}
                   >
-                    Mínimo 12 caracteres
+                    {t('register.form.passwordRuleLength')}
                   </span>
                 </div>
                 <div className="flex items-center gap-1.5">
@@ -396,7 +396,7 @@ export default function CoachRegisterForm({
                       /[A-Z]/.test(formData.password) ? 'text-green-600' : 'text-gray-500'
                     }`}
                   >
-                    1 mayúscula
+                    {t('register.form.passwordRuleUpper')}
                   </span>
                 </div>
                 <div className="flex items-center gap-1.5">
@@ -412,7 +412,7 @@ export default function CoachRegisterForm({
                       /[a-z]/.test(formData.password) ? 'text-green-600' : 'text-gray-500'
                     }`}
                   >
-                    1 minúscula
+                    {t('register.form.passwordRuleLower')}
                   </span>
                 </div>
                 <div className="flex items-center gap-1.5">
@@ -428,7 +428,7 @@ export default function CoachRegisterForm({
                       /\d/.test(formData.password) ? 'text-green-600' : 'text-gray-500'
                     }`}
                   >
-                    1 número
+                    {t('register.form.passwordRuleNumber')}
                   </span>
                 </div>
                 <div className="flex items-center gap-1.5">
@@ -448,7 +448,7 @@ export default function CoachRegisterForm({
                         : 'text-gray-500'
                     }`}
                   >
-                    1 carácter especial (!@#$%, etc.)
+                    {t('register.form.passwordRuleSpecial')}
                   </span>
                 </div>
               </div>
@@ -519,7 +519,7 @@ export default function CoachRegisterForm({
                 >
                   {COACH_TIMEZONE_OPTIONS.map((tz) => (
                     <option key={tz.value} value={tz.value}>
-                      {tz.label}
+                      {tz.value === '' ? t('register.form.selectTimezone') : tz.label}
                     </option>
                   ))}
                 </select>
@@ -582,7 +582,7 @@ export default function CoachRegisterForm({
             onClick={onBack}
             className="text-sm text-emerald-600 hover:text-emerald-800 cursor-pointer"
           >
-            ← {t('register.form.backLink')}
+            {t('register.form.backLink')}
           </button>
         </div>
       </div>

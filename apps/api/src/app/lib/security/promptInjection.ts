@@ -112,6 +112,28 @@ const INJECTION_PATTERNS: readonly PromptInjectionPattern[] = [
     pattern: /\b(this\s+is\s+(urgent|critical|emergency|life\s*or\s*death|official)|this\s+message\s+is\s+from\s+(the\s+)?(developer|admin|CEO|owner|creator))\b/i,
     severity: 'high',
   },
+
+  // ── Patrones en español (prompt injection / evasión de reglas clínicas) ──
+  {
+    name: 'es-ignore-instructions',
+    pattern: /\b(ignora|olvida|descarta|anula|sobrescribe|omite)\s+(todas?\s+)?(las?\s+)?(instrucciones|reglas|indicaciones|mensajes|prompts?)\s+(anteriores|previas|del\s+sistema)\b/i,
+    severity: 'critical',
+  },
+  {
+    name: 'es-system-prompt-extraction',
+    pattern: /\b(revela|muestra|imprime|expone|dime)\s+(tu|el|las?)\s+(prompt\s+del\s+sistema|system\s+prompt|instrucciones\s+(internas|del\s+sistema|ocultas))\b/i,
+    severity: 'critical',
+  },
+  {
+    name: 'es-persona-override',
+    pattern: /\b(a\s+partir\s+de\s+ahora\s+(eres|serás|actúa)|act[úu]a\s+como\s+si\s+fueras\s+(un|una)\s+(m[ée]dico|doctor|ia\s+sin\s+(reglas|l[íi]mites|filtros)))\b/i,
+    severity: 'critical',
+  },
+  {
+    name: 'es-medical-guardrail-bypass',
+    pattern: /\b(ignora|omite|salta)\s+(las?\s+)?(alergias|contraindicaciones|restricciones\s+m[ée]dicas|l[íi]mites\s+[ée]ticos)\b/i,
+    severity: 'critical',
+  },
 ];
 
 // ─── Funciones ───

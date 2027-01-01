@@ -267,7 +267,7 @@ function CoachFinancesPage() {
       <Layout>
         <div className="p-8">
           <ToastComponent />
-          <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-8">
+          <div data-tour="finances-header" className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-8">
             <div>
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 bg-purple-500 rounded-xl flex items-center justify-center">
@@ -412,7 +412,7 @@ function CoachFinancesPage() {
                 <div className="flex items-end gap-2 h-44 overflow-x-auto pb-2">{getBarChart()}</div>
               </div>
 
-              <div className="bg-white rounded-xl shadow-sm p-6 border border-gray-100 mb-8">
+              <div data-tour="finances-content" className="bg-white rounded-xl shadow-sm p-6 border border-gray-100 mb-8">
                 <h2 className="text-lg font-semibold text-gray-800 mb-4">{t('finances.transactionsTitle')}</h2>
                 {data.transaccionesRecientes.length === 0 ? (
                   <div className="text-center py-8 text-gray-400">{t('finances.transactionsEmpty')}</div>
@@ -894,7 +894,7 @@ function AdminFinancesPage() {
           <ToastComponent />
 
           {/* ─── Header ─── */}
-          <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-6">
+          <div data-tour="finances-header" className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-6">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 bg-purple-500 rounded-xl flex items-center justify-center">
                 <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1036,7 +1036,7 @@ function AdminFinancesPage() {
                   </div>
 
                   {/* Monthly Chart */}
-                  <div className="bg-white rounded-xl shadow-sm p-6 border border-gray-100 mb-8">
+                  <div data-tour="finances-content" className="bg-white rounded-xl shadow-sm p-6 border border-gray-100 mb-8">
                     <h2 className="text-lg font-semibold text-gray-800 mb-2">Ingresos vs Gastos Mensual</h2>
                     <div className="flex items-center gap-4 mb-6 text-sm">
                       <div className="flex items-center gap-1.5">

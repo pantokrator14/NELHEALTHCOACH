@@ -529,12 +529,14 @@ const ExercisesPage = () => {
           ) : (
             <>
           {/* Filtros */}
-          <ExerciseFilters
-            exercises={exercises}
-            activeFilters={filters}
-            onFilterChange={setFilters}
-            onReset={handleResetFilters}
-          />
+          <div data-tour="exercises-filters">
+            <ExerciseFilters
+              exercises={exercises}
+              activeFilters={filters}
+              onFilterChange={setFilters}
+              onReset={handleResetFilters}
+            />
+          </div>
 
           {/* Botones de acciones */}
           {!isClientView && (
@@ -565,6 +567,7 @@ const ExercisesPage = () => {
               )}
             </div>
             <button
+              data-tour="exercises-create-btn"
               onClick={handleCreateExercise}
               className="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-3 bg-gradient-to-r from-teal-600 to-teal-700 text-white rounded-lg hover:from-teal-700 hover:to-teal-800 transition-all transform hover:scale-105 shadow-md font-medium"
             >
@@ -615,6 +618,7 @@ const ExercisesPage = () => {
           </div>
 
           {/* Grid de ejercicios */}
+          <div data-tour="exercises-grid">
           {filteredAndSortedExercises.length > 0 ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
               {filteredAndSortedExercises.map((exercise) => (
@@ -663,6 +667,7 @@ const ExercisesPage = () => {
               )}
             </div>
           )}
+          </div>
 
         </>
           )}

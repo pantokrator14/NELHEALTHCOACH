@@ -485,8 +485,48 @@ export interface ClientPortalData {
   livekitCreditsTotal: number;
   livekitCreditsUsed: number;
   healthFormId: string | null;
+  onboardingTourDismissed?: boolean;
   videoSessions: ClientVideoSession[];
   hasApprovedRecommendations: boolean;
+}
+
+export type NutritionApproach =
+  | 'ancestral_balanced'
+  | 'keto_strict'
+  | 'low_carb'
+  | 'paleo'
+  | 'carnivore_animal_based'
+  | 'mediterranean_metabolic'
+  | 'anti_inflammatory';
+
+export type FastingProtocol =
+  | 'case_by_case'
+  | 'none'
+  | 'flexible_12_12'
+  | 'standard_14_10'
+  | 'early_16_8';
+
+export type WritingTone =
+  | 'warm_motivational'
+  | 'direct_practical'
+  | 'educational_scientific'
+  | 'structured_disciplined';
+
+export type ExerciseFocus =
+  | 'functional_balanced'
+  | 'strength_hypertrophy'
+  | 'low_impact_mobility'
+  | 'metabolic_hiit'
+  | 'home_bodyweight';
+
+export interface AdvisorMethodologyPreferences {
+  nutritionApproach: NutritionApproach;
+  fastingProtocol: FastingProtocol;
+  writingTone: WritingTone;
+  exerciseFocus: ExerciseFocus;
+  prioritizeFoods: string[];
+  avoidFoods: string[];
+  highLevelRules: string[];
 }
 
 export interface CircadianDaySummaryData {
@@ -1593,7 +1633,7 @@ export const apiClient = {
     return response.json();
   },
 
-  async updateProfile(data: { firstName?: string; lastName?: string; phone?: string; professionalTitle?: string; specialties?: string[]; yearsOfExperience?: number; bio?: string; timezone?: string; profilePhoto?: unknown }) {
+  async updateProfile(data: { firstName?: string; lastName?: string; phone?: string; professionalTitle?: string; specialties?: string[]; yearsOfExperience?: number; bio?: string; timezone?: string; profilePhoto?: unknown; methodologyPreferences?: Partial<AdvisorMethodologyPreferences> }) {
     const response = await fetch(`${API_BASE_URL}/api/auth/me`, {
       method: 'PUT',
       headers: getAuthHeaders(),
@@ -1787,6 +1827,7 @@ export const apiClient = {
     profilePhoto?: string;
     contractAccepted?: boolean;
     contractVersion?: string;
+    methodologyPreferences?: Partial<AdvisorMethodologyPreferences>;
   }) {
     const response = await fetch(`${API_BASE_URL}/api/coaches/invite/register`, {
       method: 'POST',
@@ -1931,6 +1972,32 @@ export const apiClient = {
       if (response.status === 401) { window.location.href = '/login'; return null; }
       const errorData = await response.json().catch(() => ({}));
       throw apiError(errorData, 'Error al obtener info de cuenta');
+    }
+    return response.json();
+  },
+
+  async updateOnboardingTourState(dismissed: boolean) {
+    const response = await fetch(`${API_BASE_URL}/api/auth/me`, {
+      method: 'PUT',
+      headers: getAuthHeaders(),
+      body: JSON.stringify({ onboardingTourDismissed: dismissed }),
+    });
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      throw apiError(errorData, 'Error al actualizar estado de la guía');
+    }
+    return response.json();
+  },
+
+  async updateClientOnboardingTourState(dismissed: boolean) {
+    const response = await fetch(`${API_BASE_URL}/api/client-portal/me`, {
+      method: 'PUT',
+      headers: getAuthHeaders(),
+      body: JSON.stringify({ onboardingTourDismissed: dismissed }),
+    });
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      throw apiError(errorData, 'Error al actualizar estado de la guía');
     }
     return response.json();
   },

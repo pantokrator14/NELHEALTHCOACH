@@ -72,6 +72,7 @@ const en = {
   },
   landing: {
     nav: {
+      home: 'Home',
       inicio: 'Home',
       metodo: 'Method',
       sobreMi: 'About Me',
@@ -439,6 +440,7 @@ const es = {
   },
   landing: {
     nav: {
+      home: 'Inicio',
       inicio: 'Inicio',
       metodo: 'Método',
       sobreMi: 'Sobre mí',
@@ -1548,7 +1550,6 @@ const pt = {
       sobreMi: 'Sobre Mim',
       libro: 'Segredo',
       testimonios: 'Depoimentos',
-      contato: 'Contato',
       contacto: 'Contato',
       agendar: 'Agendar',
       planes: 'Planos',
