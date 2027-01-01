@@ -15,6 +15,7 @@ const E2E = process.argv.includes('--e2e');
 
 const suites = [
   'security-gate.test.ts',      // gate de seguridad (inicio)
+  'ops-summary.test.ts',        // observabilidad M2M (/api/health + /api/admin/ops/summary)
   'auth.test.ts',               // auth + rate limit + validación
   'clients.test.ts',            // clients CRUD + ownership
   'client-plans-flow.test.ts',  // 5 planes + OTP cliente + gate pago + aislamiento Manuel + autoedición

@@ -225,25 +225,30 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
     }
 
     // Bot Detection
-    const botResult = runBotDetection(ctx, request.headers);
-    if (botResult && !botResult.passed) {
-      // Audit log del bloqueo (Edge-safe, sin mongoose)
-      logSecurityBlock('BOT_DETECTED', botResult.reason ?? 'BOT', {
-        ip: ctx.ip,
-        path,
-        userAgent: ctx.userAgent,
-        requestId,
-        visitorId: ctx.visitorId,
-        metadata: { botReason: botResult.reason, botMessage: botResult.message },
-      });
+    // Permitir monitores M2M externos (p. ej. nhc-ops en Rust) en /api/health
+    // manteniendo Shield activo; /api/admin/ops/summary no está en CRITICAL_PATHS
+    // y valida autenticación M2M fail-closed (OPS_MONITOR_TOKEN + timingSafeEqual).
+    if (path !== '/api/health') {
+      const botResult = runBotDetection(ctx, request.headers);
+      if (botResult && !botResult.passed) {
+        // Audit log del bloqueo (Edge-safe, sin mongoose)
+        logSecurityBlock('BOT_DETECTED', botResult.reason ?? 'BOT', {
+          ip: ctx.ip,
+          path,
+          userAgent: ctx.userAgent,
+          requestId,
+          visitorId: ctx.visitorId,
+          metadata: { botReason: botResult.reason, botMessage: botResult.message },
+        });
 
-      return createBlockedResponse(
-        botResult.statusCode ?? 403,
-        botResult.reason ?? 'BOT',
-        botResult.message ?? 'Acceso bloqueado',
-        undefined,
-        origin,
-      );
+        return createBlockedResponse(
+          botResult.statusCode ?? 403,
+          botResult.reason ?? 'BOT',
+          botResult.message ?? 'Acceso bloqueado',
+          undefined,
+          origin,
+        );
+      }
     }
   }
 
