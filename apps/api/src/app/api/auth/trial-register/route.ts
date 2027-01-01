@@ -18,6 +18,7 @@ import { registerSchema } from '@/app/lib/schemas/index';
 import { uploadBufferToS3 } from '@/app/lib/s3';
 import { apiHandler } from '@/app/lib/apiHandler';
 import { logAuditEvent } from '@/app/lib/auditLogger';
+import { validateAndSanitizeMethodology } from '@/app/lib/advisor-methodology';
 
 const TRIAL_DAYS = 30;
 
@@ -73,10 +74,31 @@ async function postHandler(request: NextRequest) {
     // profilePhoto no está en el schema (es dato opcional base64)
     const { profilePhoto } = body as { profilePhoto?: string };
     // Evidencia de aceptación del acuerdo de asesor (v1.0+): opcional por compatibilidad
-    const { contractAccepted, contractVersion } = body as {
+    const { contractAccepted, contractVersion, methodologyPreferences } = body as {
       contractAccepted?: boolean;
       contractVersion?: string;
+      methodologyPreferences?: unknown;
     };
+
+    const methValidation = validateAndSanitizeMethodology(methodologyPreferences);
+    if (!methValidation.ok) {
+      if (methValidation.blockedBySecurity) {
+        logAuditEvent({
+          eventType: 'PROMPT_INJECTION_DETECTED',
+          severity: 'warning',
+          message: `Preferencias metodológicas bloqueadas en trial-register: ${validEmail}`,
+          actorEmail: validEmail.toLowerCase().trim(),
+          ...reqCtx,
+          path: '/api/auth/trial-register',
+          method: 'POST',
+          statusCode: 400,
+        });
+      }
+      return NextResponse.json(
+        { success: false, message: methValidation.message, code: 'VALIDATION' },
+        { status: 400 }
+      );
+    }
 
     const emailLower = validEmail.toLowerCase().trim();
     const emailHash = hashEmail(emailLower);
@@ -184,6 +206,9 @@ async function postHandler(request: NextRequest) {
         contractAccepted: true,
         contractVersion: contractVersion || '1.0',
         contractAcceptedAt: now,
+      }),
+      ...(methValidation.isCustom && {
+        methodologyPreferences: methValidation.value,
       }),
     });
 

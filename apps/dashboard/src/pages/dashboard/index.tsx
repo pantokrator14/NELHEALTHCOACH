@@ -233,7 +233,7 @@ export default function Dashboard() {
             ) : (
               <>
                 {/* Bienvenida */}
-                <div className="bg-gradient-to-br from-emerald-600 to-teal-700 rounded-2xl shadow-lg p-5 md:p-7 text-white">
+                <div data-tour="client-plan-summary" className="bg-gradient-to-br from-emerald-600 to-teal-700 rounded-2xl shadow-lg p-5 md:p-7 text-white">
                   <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-white/20 mb-2">
                     {t('clientPortal.badge')}
                   </span>
@@ -924,7 +924,7 @@ export default function Dashboard() {
   // ═══════════════════════════════════════════════
   // VISTA ORIGINAL DE COACH / ADMIN
   // ═══════════════════════════════════════════════
-  const coachName = profile?.firstName || 'Coach'
+  const coachName = profile?.firstName || t('coachSidebar.fallbackRole')
 
   type ActionColor = 'blue' | 'green' | 'teal' | 'purple'
 
@@ -964,8 +964,8 @@ export default function Dashboard() {
 
   const quickActions: QuickAction[] = [
     {
-      label: 'Ver Clientes',
-      desc: 'Gestiona los formularios de salud de tus clientes',
+      label: t('coachDashboard.actionClientsTitle'),
+      desc: t('coachDashboard.actionClientsDesc'),
       path: '/dashboard/clients',
       color: 'blue',
       bgClass: 'bg-blue-600',
@@ -974,8 +974,8 @@ export default function Dashboard() {
       borderClass: 'border-blue-200',
     },
     {
-      label: 'Gestionar Recetas',
-      desc: 'Crea y edita planes nutricionales personalizados',
+      label: t('coachDashboard.actionRecipesTitle'),
+      desc: t('coachDashboard.actionRecipesDesc'),
       path: '/dashboard/recipes',
       color: 'green',
       bgClass: 'bg-green-600',
@@ -984,8 +984,8 @@ export default function Dashboard() {
       borderClass: 'border-green-200',
     },
     {
-      label: 'Gestionar Ejercicios',
-      desc: 'Administra la biblioteca de ejercicios',
+      label: t('coachDashboard.actionExercisesTitle'),
+      desc: t('coachDashboard.actionExercisesDesc'),
       path: '/dashboard/exercises',
       color: 'teal',
       bgClass: 'bg-teal-600',
@@ -994,8 +994,8 @@ export default function Dashboard() {
       borderClass: 'border-teal-200',
     },
     {
-      label: 'Ir a Finanzas',
-      desc: 'Revisa tus ingresos, suscripciones y retiros',
+      label: t('coachDashboard.actionFinancesTitle'),
+      desc: t('coachDashboard.actionFinancesDesc'),
       path: '/dashboard/finances',
       color: 'purple',
       bgClass: 'bg-purple-600',
@@ -1029,7 +1029,7 @@ export default function Dashboard() {
   return (
     <>
       <Head>
-        <title>Dashboard - NELHEALTHCOACH</title>
+        <title>{t('coachDashboard.pageTitle')}</title>
       </Head>
       <Layout>
         <div className="p-4 md:p-8 max-w-7xl mx-auto">
@@ -1043,10 +1043,10 @@ export default function Dashboard() {
               </div>
               <div className="text-center md:text-left flex-1">
                 <h1 className="text-2xl md:text-3xl font-bold mb-1">
-                  ¡Bienvenido, {coachName}!
+                  {t('coachDashboard.welcome', { name: coachName })}
                 </h1>
                 <p className="text-sm md:text-base text-blue-200">
-                  Resumen general de tu plataforma NELHEALTHCOACH.
+                  {t('coachDashboard.subtitle')}
                 </p>
               </div>
               {unreadCount > 0 && (
@@ -1055,7 +1055,7 @@ export default function Dashboard() {
                   className="hidden md:inline-flex items-center gap-2 bg-white/15 hover:bg-white/25 text-white text-sm px-4 py-2 rounded-lg transition-colors backdrop-blur-sm"
                 >
                   <span className="w-2 h-2 bg-red-400 rounded-full animate-pulse" />
-                  {unreadCount} notificación{unreadCount !== 1 ? 'es' : ''} sin leer
+                  {t('coachDashboard.unreadNotifications', { count: unreadCount })}
                 </Link>
               )}
             </div>
@@ -1063,7 +1063,7 @@ export default function Dashboard() {
 
           {/* ── Stats ── */}
           {loading ? (
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+            <div data-tour="dashboard-stats" className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
               {[1, 2, 3, 4].map((i) => (
                 <div key={i} className="bg-white rounded-xl p-6 shadow-sm animate-pulse">
                   <div className="h-4 bg-gray-200 rounded w-1/2 mb-3" />
@@ -1072,11 +1072,11 @@ export default function Dashboard() {
               ))}
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+            <div data-tour="dashboard-stats" className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
               {/* Clientes */}
               <div className="bg-white rounded-xl p-5 md:p-6 shadow-sm border-l-4 border-blue-500 hover:shadow-md transition-shadow">
                 <p className="text-xs md:text-sm font-medium text-gray-500 uppercase tracking-wider mb-1">
-                  Clientes
+                  {t('coachDashboard.statClients')}
                 </p>
                 <p className="text-2xl md:text-3xl font-bold text-gray-800">
                   {stats.clientCount}
@@ -1085,14 +1085,14 @@ export default function Dashboard() {
                   <svg className="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
                   </svg>
-                  {stats.recentClients} nuevos en 30 días
+                  {t('coachDashboard.statNewIn30d', { count: stats.recentClients })}
                 </div>
               </div>
 
               {/* Recetas */}
               <div className="bg-white rounded-xl p-5 md:p-6 shadow-sm border-l-4 border-green-500 hover:shadow-md transition-shadow">
                 <p className="text-xs md:text-sm font-medium text-gray-500 uppercase tracking-wider mb-1">
-                  Recetas
+                  {t('coachDashboard.statRecipes')}
                 </p>
                 <p className="text-2xl md:text-3xl font-bold text-gray-800">
                   {stats.recipeCount}
@@ -1101,14 +1101,14 @@ export default function Dashboard() {
                   <svg className="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
                   </svg>
-                  Planes nutricionales
+                  {t('coachDashboard.statNutritionPlans')}
                 </div>
               </div>
 
               {/* Ejercicios */}
               <div className="bg-white rounded-xl p-5 md:p-6 shadow-sm border-l-4 border-teal-500 hover:shadow-md transition-shadow">
                 <p className="text-xs md:text-sm font-medium text-gray-500 uppercase tracking-wider mb-1">
-                  Ejercicios
+                  {t('coachDashboard.statExercises')}
                 </p>
                 <p className="text-2xl md:text-3xl font-bold text-gray-800">
                   {stats.exerciseCount}
@@ -1117,14 +1117,14 @@ export default function Dashboard() {
                   <svg className="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
                   </svg>
-                  Biblioteca de ejercicios
+                  {t('coachDashboard.statExerciseLibrary')}
                 </div>
               </div>
 
               {/* Recientes + Notificaciones */}
               <div className="bg-white rounded-xl p-5 md:p-6 shadow-sm border-l-4 border-amber-500 hover:shadow-md transition-shadow relative">
                 <p className="text-xs md:text-sm font-medium text-gray-500 uppercase tracking-wider mb-1">
-                  Actividad
+                  {t('coachDashboard.statActivity')}
                 </p>
                 <p className="text-2xl md:text-3xl font-bold text-gray-800">
                   {stats.recentClients}
@@ -1133,13 +1133,13 @@ export default function Dashboard() {
                   <svg className="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
-                  Nuevos clientes (30 días)
+                  {t('coachDashboard.statNewClients30d')}
                 </div>
                 {unreadCount > 0 && (
                   <div className="md:hidden mt-2 pt-2 border-t border-gray-100">
                     <span className="inline-flex items-center gap-1 text-xs text-red-600 font-medium">
                       <span className="w-1.5 h-1.5 bg-red-500 rounded-full" />
-                      {unreadCount} notificación{unreadCount !== 1 ? 'es' : ''}
+                      {t('coachDashboard.unreadBadge', { count: unreadCount })}
                     </span>
                   </div>
                 )}
@@ -1158,10 +1158,10 @@ export default function Dashboard() {
                 </div>
                 <div>
                   <p className="text-sm font-semibold text-amber-800">
-                    {stats.pendingProposals} propuesta{stats.pendingProposals !== 1 ? 's' : ''} pendiente{stats.pendingProposals !== 1 ? 's' : ''} de revisión
+                    {t('coachDashboard.pendingProposals', { count: stats.pendingProposals })}
                   </p>
                   <p className="text-xs text-amber-600">
-                    Hay contenido nuevo esperando aprobación.
+                    {t('coachDashboard.pendingProposalsDesc')}
                   </p>
                 </div>
               </div>
@@ -1169,7 +1169,7 @@ export default function Dashboard() {
                 href="/dashboard/clients?tab=proposals"
                 className="text-xs font-medium text-amber-700 hover:text-amber-900 bg-amber-100 hover:bg-amber-200 px-3 py-1.5 rounded-lg transition-colors"
               >
-                Revisar
+                {t('coachDashboard.reviewBtn')}
               </Link>
             </div>
           )}
@@ -1179,7 +1179,7 @@ export default function Dashboard() {
             <svg className="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
             </svg>
-            Acciones rápidas
+            {t('coachDashboard.quickActionsTitle')}
           </h2>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
@@ -1215,7 +1215,7 @@ export default function Dashboard() {
               <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
               </svg>
-              Mi perfil
+              {t('coachDashboard.myProfileLink')}
             </Link>
 
             {profile?.role === 'admin' && (
@@ -1226,7 +1226,7 @@ export default function Dashboard() {
                 <svg className="w-4 h-4 text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z" />
                 </svg>
-                Gestionar asesores
+                {t('coachDashboard.manageAdvisorsLink')}
               </Link>
             )}
             <button
@@ -1236,7 +1236,7 @@ export default function Dashboard() {
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
               </svg>
-              {copied ? '¡Copiado!' : 'Enlace de registro'}
+              {copied ? t('coachDashboard.copiedBtn') : t('coachDashboard.registerLinkBtn')}
             </button>
           </div>
         </div>

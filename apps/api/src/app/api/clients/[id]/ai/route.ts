@@ -9,6 +9,7 @@ import { AIService } from '@/app/lib/ai-service';
 import { ChecklistItem, AIRecommendationSession, ClientAIProgress, GenerationError } from '../../../../../../../../packages/types/src/healthForm';
 import { EmailService } from '@/app/lib/email-service';
 import { generateCompositeRecommendation, CompositeOutputWithIds, generateShoppingListFromWeeklyPlan } from '@/app/lib/composite-recommendation';
+import type { AdvisorMethodologyPreferences } from '@/app/lib/advisor-methodology';
 import { translateSessionContent, detectLanguage, normalizeClientLang, encryptSessionFields, defaultLLM, SUPPORTED_LANGS, LANG_LABELS, SupportedLang } from '@/app/lib/recommendation-translator';
 import { enqueueAIJob, claimAIJob, completeAIJob, failAIJob, requeueAIJob, MAX_ATTEMPTS } from '@/app/lib/ai-job-queue';
 import { sendTextToGemini, extractTextFromImageViaGemini } from '@/app/lib/agents/utils/llm';
@@ -816,6 +817,18 @@ async function executeGenerationForClient(
       const clientPlan = await resolveClientPlan(client);
       const planTotalWeeks = clientPlan?.totalWeeks && clientPlan.totalWeeks > 0 ? clientPlan.totalWeeks : 4;
       const previousMedicalContext = buildPreviousMedicalContext(aiInput.previousSessions);
+      let advisorMethodology: Partial<AdvisorMethodologyPreferences> | null = null;
+      if (client.coachId && ObjectId.isValid(String(client.coachId))) {
+        try {
+          await connectMongoose();
+          const ownerCoach = await Coach.findById(client.coachId)
+            .select('methodologyPreferences')
+            .lean() as { methodologyPreferences?: Partial<AdvisorMethodologyPreferences> } | null;
+          advisorMethodology = ownerCoach?.methodologyPreferences || null;
+        } catch {
+          advisorMethodology = null;
+        }
+      }
 
       const compositeResult = await generateCompositeRecommendation({
         personalData: aiInput.personalData || {},
@@ -837,6 +850,7 @@ async function executeGenerationForClient(
         totalWeeks: planTotalWeeks,
         planRoadmap: clientPlan?.roadmap,
         previousMedicalContext,
+        advisorMethodology,
       });
 
       loggerWithContext.info('AI', 'Recomendaciones generadas exitosamente', {
@@ -2603,6 +2617,18 @@ async function regenerateSession(clientId: string, sessionId: string, coachNotes
         ? clientPlan.totalWeeks
         : existingSession.totalWeeks || 4;
     const previousMedicalContext = buildPreviousMedicalContext(aiInput.previousSessions, sessionId);
+    let regenAdvisorMethodology: Partial<AdvisorMethodologyPreferences> | null = null;
+    if (client.coachId && ObjectId.isValid(String(client.coachId))) {
+      try {
+        await connectMongoose();
+        const ownerCoach = await Coach.findById(client.coachId)
+          .select('methodologyPreferences')
+          .lean() as { methodologyPreferences?: Partial<AdvisorMethodologyPreferences> } | null;
+        regenAdvisorMethodology = ownerCoach?.methodologyPreferences || null;
+      } catch {
+        regenAdvisorMethodology = null;
+      }
+    }
 
     const compositeResult = await generateCompositeRecommendation({
       personalData: aiInput.personalData || {},
@@ -2624,6 +2650,7 @@ async function regenerateSession(clientId: string, sessionId: string, coachNotes
       totalWeeks: planTotalWeeks,
       planRoadmap: clientPlan?.roadmap,
       previousMedicalContext,
+      advisorMethodology: regenAdvisorMethodology,
     });
 
     loggerWithContext.info('AI_REGEN', '✅ Nuevas recomendaciones generadas con generateCompositeRecommendation', {

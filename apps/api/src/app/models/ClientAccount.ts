@@ -49,6 +49,8 @@ export interface IClientAccount extends Document {
   healthFormId: string | null;
   lastCompletionEmailPlanCount?: number;
   lastCompletionEmailSentAt?: Date | null;
+  /** El cliente completó u omitió la guía interactiva inicial del portal */
+  onboardingTourDismissed?: boolean;
   isActive: boolean;
   createdAt: Date;
   updatedAt: Date;
@@ -128,6 +130,7 @@ const ClientAccountSchema = new Schema<IClientAccount>(
     healthFormId: { type: String, default: null },
     lastCompletionEmailPlanCount: { type: Number, default: 0 },
     lastCompletionEmailSentAt: { type: Date, default: null },
+    onboardingTourDismissed: { type: Boolean, default: false },
     isActive: { type: Boolean, default: true },
   },
   {

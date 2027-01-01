@@ -56,7 +56,7 @@ type StripeFilter = 'all' | 'connected' | 'not_connected';
 export default function CoachesPage() {
   const router = useRouter();
   const userRole = useUserRole();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [coaches, setCoaches] = useState<Coach[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedCoach, setSelectedCoach] = useState<Coach | null>(null);
@@ -158,7 +158,7 @@ export default function CoachesPage() {
   const formatShortDate = (iso?: string | null) => {
     if (!iso) return '';
     try {
-      return new Date(iso).toLocaleDateString(undefined, {
+      return new Date(iso).toLocaleDateString(i18n.language || undefined, {
         day: '2-digit',
         month: '2-digit',
         year: 'numeric',
@@ -670,7 +670,7 @@ export default function CoachesPage() {
                       <span className="text-lg mr-3">📅</span>
                       <div>
                         <p className="text-xs text-gray-400">{t('coaches.modalRegistered')}</p>
-                        <p className="text-gray-800">{new Date(selectedCoach.createdAt).toLocaleDateString('es-MX', { year: 'numeric', month: 'long', day: 'numeric' })}</p>
+                        <p className="text-gray-800">{new Date(selectedCoach.createdAt).toLocaleDateString(i18n.language || undefined, { year: 'numeric', month: 'long', day: 'numeric' })}</p>
                       </div>
                     </div>
                     <div className="flex items-center">

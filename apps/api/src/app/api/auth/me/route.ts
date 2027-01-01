@@ -8,6 +8,11 @@ import { encrypt, decrypt } from '@/app/lib/encryption';
 import { connectMongoose } from '@/app/lib/database';
 import { apiHandler } from '@/app/lib/apiHandler';
 import { resolveCoachTimezone, isValidTimeZone } from '@/app/lib/timezone';
+import {
+  normalizeStoredMethodology,
+  validateAndSanitizeMethodology,
+} from '@/app/lib/advisor-methodology';
+import { logAuditEvent } from '@/app/lib/auditLogger';
 
 function encryptPhoto(photo: Record<string, unknown> | null): Record<string, unknown> | null {
   if (!photo) return null;
@@ -127,6 +132,8 @@ async function getHandler(request: NextRequest) {
         trialStatus: coach.trialStatus || 'none',
         subscriptionStatus: coach.subscriptionStatus,
         accessType: coach.accessType || 'standard',
+        onboardingTourDismissed: Boolean(coach.onboardingTourDismissed),
+        methodologyPreferences: normalizeStoredMethodology(coach.methodologyPreferences),
         complimentaryMembershipGrantedAt: coach.complimentaryMembershipGrantedAt?.toISOString() || null,
         complimentaryMembershipExpiresAt: coach.complimentaryMembershipExpiresAt?.toISOString() || null,
         trialEndDate: coach.trialEndDate?.toISOString(),
@@ -271,6 +278,31 @@ async function putHandler(request: NextRequest) {
     if (body.profilePhoto !== undefined) {
       coach.profilePhoto = encryptPhoto(body.profilePhoto) as unknown as typeof coach.profilePhoto;
     }
+    if (typeof body.onboardingTourDismissed === 'boolean') {
+      coach.onboardingTourDismissed = body.onboardingTourDismissed;
+    }
+    if (body.methodologyPreferences !== undefined) {
+      const methValidation = validateAndSanitizeMethodology(body.methodologyPreferences);
+      if (!methValidation.ok) {
+        if (methValidation.blockedBySecurity) {
+          logAuditEvent({
+            eventType: 'PROMPT_INJECTION_DETECTED',
+            severity: 'warning',
+            message: `Preferencias metodológicas bloqueadas por seguridad para asesor ${auth.coachId}`,
+            coachId: auth.coachId,
+            ip: request.headers.get('x-forwarded-for') || undefined,
+            path: '/api/auth/me',
+            method: 'PUT',
+            statusCode: 400,
+          });
+        }
+        return NextResponse.json(
+          { success: false, message: methValidation.message, code: 'VALIDATION' },
+          { status: 400 }
+        );
+      }
+      coach.methodologyPreferences = methValidation.value;
+    }
 
     await coach.save();
 
@@ -302,6 +334,8 @@ async function putHandler(request: NextRequest) {
         role: coach.role,
         emailVerified: coach.emailVerified,
         isSuspended: coach.isSuspended || false,
+        onboardingTourDismissed: Boolean(coach.onboardingTourDismissed),
+        methodologyPreferences: normalizeStoredMethodology(coach.methodologyPreferences),
         subscriptionStatus: coach.subscriptionStatus,
         daysRemaining: trialDaysRemaining,
         subscriptionLabel: getSubscriptionLabel(coach, trialDaysRemaining, trialIsActive),

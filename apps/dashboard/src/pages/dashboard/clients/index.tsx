@@ -489,7 +489,7 @@ export default function Clients() {
 
             <div className="flex flex-col-reverse sm:flex-row sm:items-center gap-3 w-full lg:w-auto">
               {/* Dropdown Agregar nuevo cliente */}
-              <div className="relative w-full sm:w-auto">
+              <div data-tour="clients-link-btn" className="relative w-full sm:w-auto">
                 <button
                   type="button"
                   onClick={() => setShowDropdown(!showDropdown)}
@@ -732,7 +732,7 @@ export default function Clients() {
           )}
 
           {/* Barra de búsqueda + Filtro por Plan + Agrupación */}
-          <div className="mb-6 space-y-3">
+          <div data-tour="clients-filters" className="mb-6 space-y-3">
             <div className="flex flex-col md:flex-row gap-3">
               <div className="relative flex-1">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -829,6 +829,7 @@ export default function Clients() {
           </div>
 
           {/* Lista de clientes agrupada por plan o vista filtrada */}
+          <div data-tour="clients-list">
           {groupByPlan && selectedPlanFilter === 'all' ? (
             <div className="space-y-8">
               {groupedSections.map((section) => (
@@ -878,6 +879,7 @@ export default function Clients() {
               <p className="text-gray-500">Los formularios enviados aparecerán aquí.</p>
             </div>
           )}
+          </div>
         </div>
       </Layout>
       <ToastComponent />

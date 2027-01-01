@@ -1,5 +1,6 @@
 import mongoose, { Schema, Document } from 'mongoose';
 import crypto from 'crypto';
+import type { AdvisorMethodologyPreferences } from '@/app/lib/advisor-methodology';
 
 export interface ICoach extends Document {
   email: string;
@@ -74,6 +75,10 @@ export interface ICoach extends Document {
   complimentaryMembershipExpiresAt?: Date | null;
   /** ID del admin que concedió la membresía gratuita */
   complimentaryMembershipGrantedBy?: string | null;
+  /** El asesor completó u omitió la guía interactiva inicial del panel */
+  onboardingTourDismissed?: boolean;
+  /** Preferencias metodológicas opcionales del asesor para personalizar la Fase 2 de IA */
+  methodologyPreferences?: AdvisorMethodologyPreferences;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -247,6 +252,58 @@ const CoachSchema = new Schema<ICoach>(
     complimentaryMembershipGrantedBy: {
       type: String,
       default: null,
+    },
+    onboardingTourDismissed: {
+      type: Boolean,
+      default: false,
+    },
+    methodologyPreferences: {
+      nutritionApproach: {
+        type: String,
+        enum: [
+          'ancestral_balanced',
+          'keto_strict',
+          'low_carb',
+          'paleo',
+          'carnivore_animal_based',
+          'mediterranean_metabolic',
+          'anti_inflammatory',
+        ],
+        default: 'ancestral_balanced',
+      },
+      fastingProtocol: {
+        type: String,
+        enum: ['case_by_case', 'none', 'flexible_12_12', 'standard_14_10', 'early_16_8'],
+        default: 'case_by_case',
+      },
+      writingTone: {
+        type: String,
+        enum: ['warm_motivational', 'direct_practical', 'educational_scientific', 'structured_disciplined'],
+        default: 'warm_motivational',
+      },
+      exerciseFocus: {
+        type: String,
+        enum: [
+          'functional_balanced',
+          'strength_hypertrophy',
+          'low_impact_mobility',
+          'metabolic_hiit',
+          'home_bodyweight',
+        ],
+        default: 'functional_balanced',
+      },
+      prioritizeFoods: {
+        type: [String],
+        default: [],
+      },
+      avoidFoods: {
+        type: [String],
+        default: [],
+      },
+      highLevelRules: {
+        type: [String],
+        default: [],
+      },
     },
   },
   {

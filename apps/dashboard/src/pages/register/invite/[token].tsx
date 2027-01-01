@@ -9,13 +9,15 @@ import Head from 'next/head';
 import { useTranslation } from 'react-i18next';
 import { AuthCardSkeleton } from '@/components/ui/SkeletonLoader';
 import CoachContractStep from '@/components/CoachContractStep';
+import AdvisorMethodologyStep from '@/components/AdvisorMethodologyStep';
 import CoachRegisterForm, {
   EMPTY_COACH_REGISTER_FORM,
   type CoachRegisterFormData,
 } from '@/components/CoachRegisterForm';
 import Custom404 from '@/pages/404';
 import { useToast } from '@/components/ui/Toast';
-import { apiClient } from '@/lib/api';
+import { apiClient, type AdvisorMethodologyPreferences } from '@/lib/api';
+import { DEFAULT_METHODOLOGY_PREFS } from '@/lib/methodologyContent';
 import { setAuthToken } from '@/lib/authSession';
 import { translateApiError } from '@/lib/apiErrorText';
 
@@ -51,7 +53,7 @@ function validateInviteOnce(token: string): Promise<InviteValidateOutcome> {
   return promise;
 }
 
-type InviteStep = 'validating' | 'expired' | 'contract' | 'form';
+type InviteStep = 'validating' | 'expired' | 'contract' | 'methodology' | 'form';
 
 export default function CoachInviteRegisterPage() {
   const router = useRouter();
@@ -65,6 +67,9 @@ export default function CoachInviteRegisterPage() {
   const [sessionNonce, setSessionNonce] = useState<string>('');
   const [inviteLabel, setInviteLabel] = useState<string>('');
   const [formData, setFormData] = useState<CoachRegisterFormData>(EMPTY_COACH_REGISTER_FORM);
+  const [methodologyPrefs, setMethodologyPrefs] = useState<AdvisorMethodologyPreferences>({
+    ...DEFAULT_METHODOLOGY_PREFS,
+  });
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [passwordDirty, setPasswordDirty] = useState(false);
@@ -178,11 +183,11 @@ export default function CoachInviteRegisterPage() {
     if (!file) return;
 
     if (!file.type.startsWith('image/')) {
-      setError('Selecciona un archivo de imagen válido');
+      setError(t('register.errors.invalidImage'));
       return;
     }
     if (file.size > 5 * 1024 * 1024) {
-      setError('La imagen no debe superar los 5 MB');
+      setError(t('register.errors.imageTooLarge'));
       return;
     }
 
@@ -226,6 +231,7 @@ export default function CoachInviteRegisterPage() {
         profilePhoto: profilePhotoBase64 || undefined,
         contractAccepted: true,
         contractVersion: COACH_CONTRACT_VERSION,
+        methodologyPreferences: methodologyPrefs,
       });
 
       if (res?.success && res?.token) {
@@ -277,9 +283,38 @@ export default function CoachInviteRegisterPage() {
           isInvitedTrial={true}
           onAccept={() => {
             setError('');
-            setStep('form');
+            setStep('methodology');
           }}
           onReject={() => {
+            void handleExplicitCancel(false);
+          }}
+        />
+        <ToastComponent />
+      </>
+    );
+  }
+
+  if (step === 'methodology') {
+    return (
+      <>
+        <Head>
+          <title>{t('inviteRegister.pageTitle')}</title>
+        </Head>
+        <AdvisorMethodologyStep
+          mode="step"
+          inviteBadge={t('inviteRegister.badge')}
+          value={methodologyPrefs}
+          onChange={setMethodologyPrefs}
+          onContinue={() => {
+            setError('');
+            setStep('form');
+          }}
+          onSkip={() => {
+            setError('');
+            setStep('form');
+          }}
+          onBack={() => setStep('contract')}
+          onCancel={() => {
             void handleExplicitCancel(false);
           }}
         />
@@ -302,7 +337,7 @@ export default function CoachInviteRegisterPage() {
         passwordDirty={passwordDirty}
         loading={submitting}
         error={error}
-        onBack={() => setStep('contract')}
+        onBack={() => setStep('methodology')}
         inviteBadge={t('inviteRegister.badge')}
         inviteLabel={inviteLabel}
         inviteNotice={t('inviteRegister.oneTimeNotice')}

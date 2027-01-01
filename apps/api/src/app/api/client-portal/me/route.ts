@@ -26,6 +26,7 @@ import {
 import { generateClientSessionLink } from '@/app/lib/video-service';
 import { apiHandler } from '@/app/lib/apiHandler';
 import { logger } from '@/app/lib/logger';
+import { requireRateLimit, secureRoute } from '@/app/lib/security/routeGuard';
 
 async function getHandler(request: NextRequest) {
   try {
@@ -261,6 +262,7 @@ async function getHandler(request: NextRequest) {
         livekitCreditsTotal,
         livekitCreditsUsed,
         healthFormId: account.healthFormId || null,
+        onboardingTourDismissed: Boolean(account.onboardingTourDismissed),
         videoSessions,
         hasApprovedRecommendations,
       },
@@ -293,3 +295,88 @@ async function getHandler(request: NextRequest) {
 }
 
 export const GET = apiHandler(getHandler);
+
+async function putHandler(request: NextRequest) {
+  try {
+    const rateLimitRes = await requireRateLimit(request);
+    if (!rateLimitRes.passed) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: rateLimitRes.message || 'Demasiadas solicitudes',
+          code: 'RATE_LIMITED',
+        },
+        { status: rateLimitRes.statusCode || 429, headers: { 'Cache-Control': 'private, no-store' } }
+      );
+    }
+
+    const auth = requireClientAuth(request);
+
+    let body: Record<string, unknown>;
+    try {
+      body = (await request.json()) as Record<string, unknown>;
+    } catch {
+      return NextResponse.json(
+        { success: false, message: 'Cuerpo JSON inválido', code: 'VALIDATION' },
+        { status: 400, headers: { 'Cache-Control': 'private, no-store' } }
+      );
+    }
+
+    const sec = await secureRoute(request, body);
+    if (!sec.passed) {
+      return NextResponse.json(
+        { success: false, message: sec.message || 'Solicitud rechazada', code: 'FORBIDDEN' },
+        { status: sec.statusCode || 400, headers: { 'Cache-Control': 'private, no-store' } }
+      );
+    }
+
+    if (typeof body.onboardingTourDismissed !== 'boolean') {
+      return NextResponse.json(
+        { success: false, message: 'Valor de onboardingTourDismissed inválido', code: 'VALIDATION' },
+        { status: 400, headers: { 'Cache-Control': 'private, no-store' } }
+      );
+    }
+
+    await connectMongoose();
+    const updated = await ClientAccount.findByIdAndUpdate(
+      auth.clientAccountId,
+      { $set: { onboardingTourDismissed: body.onboardingTourDismissed } },
+      { new: true }
+    ).select('onboardingTourDismissed');
+
+    if (!updated) {
+      return NextResponse.json(
+        { success: false, message: 'Cuenta de cliente no encontrada', code: 'NOT_FOUND' },
+        { status: 404, headers: { 'Cache-Control': 'private, no-store' } }
+      );
+    }
+
+    const res = NextResponse.json({
+      success: true,
+      data: {
+        onboardingTourDismissed: Boolean(updated.onboardingTourDismissed),
+      },
+    });
+    res.headers.set('Cache-Control', 'private, no-store');
+    return res;
+  } catch (error: unknown) {
+    const structured = error as { status?: number; message?: string };
+    if (structured?.status === 401 || structured?.status === 403) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: structured.message || 'No autorizado',
+          code: structured.status === 403 ? 'FORBIDDEN' : 'UNAUTHORIZED',
+        },
+        { status: structured.status, headers: { 'Cache-Control': 'private, no-store' } }
+      );
+    }
+    logger.error('CLIENT_PORTAL', 'Error actualizando estado de guía del cliente', error as Error);
+    return NextResponse.json(
+      { success: false, message: 'Error interno del servidor', code: 'INTERNAL' },
+      { status: 500, headers: { 'Cache-Control': 'private, no-store' } }
+    );
+  }
+}
+
+export const PUT = apiHandler(putHandler);

@@ -490,7 +490,7 @@ export default function CircadianBiologyLibraryPage() {
         )}
 
         {/* HERO HEADER DE MARCA NELHEALTHCOACH */}
-        <section className="rounded-3xl bg-gradient-to-br from-slate-900 via-[#00426A] to-[#005B8C] text-white p-6 sm:p-8 shadow-xl border border-sky-400/20 relative overflow-hidden">
+        <section data-tour="client-circadian-hero" className="rounded-3xl bg-gradient-to-br from-slate-900 via-[#00426A] to-[#005B8C] text-white p-6 sm:p-8 shadow-xl border border-sky-400/20 relative overflow-hidden">
           <div className="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
             <div className="space-y-3 max-w-2xl">
               <div className="flex flex-wrap items-center gap-2">
@@ -684,6 +684,7 @@ export default function CircadianBiologyLibraryPage() {
 
         {/* PESTAÑAS NAVEGABLES DE LAS 6 LECCIONES */}
         <nav
+          data-tour="client-circadian-tabs"
           aria-label="Circadian Modules"
           className="bg-white rounded-2xl shadow-sm border border-gray-200 p-2 overflow-x-auto"
         >

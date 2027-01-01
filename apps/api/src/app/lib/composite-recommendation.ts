@@ -11,6 +11,10 @@
 import { createDeepSeekJSONLLM, callGeminiAPI, robustJsonParse } from "./agents/utils/llm";
 import { HumanMessage, SystemMessage } from "@langchain/core/messages";
 import { logger } from "./logger";
+import {
+  buildSafeAdvisorMethodologyBlock,
+  type AdvisorMethodologyPreferences,
+} from "./advisor-methodology";
 
 // ── Interfaces de Entrada ──────────────────────────────────
 
@@ -28,6 +32,8 @@ export interface CompositeInput {
   totalWeeks?: number;
   planRoadmap?: string[];
   previousMedicalContext?: string;
+  /** Preferencias metodológicas opcionales del asesor (solo Fase 2, subordinadas a seguridad clínica) */
+  advisorMethodology?: Partial<AdvisorMethodologyPreferences> | null;
 }
 
 // ── Interfaces de Salida por Fase ──────────────────────────
@@ -384,14 +390,21 @@ ${isRetoTresWeeks ? `- ARQUITECTURA DE 3 SEMANAS CON ENFOQUE PROGRESIVO DIFERENC
 - Considera estos hallazgos al diseñar el plan de nutrición y ejercicios. Evita alimentos que contradigan los biomarcadores alterados.`
     : '## NO SE DETECTARON DOCUMENTOS MÉDICOS — Diseña el plan basándote únicamente en los datos de estilo de vida del cliente.';
 
+  const advisorMethodologyBlock = buildSafeAdvisorMethodologyBlock(input.advisorMethodology);
+  const systemBase =
+    "Eres un health coach experto. Basándote en el análisis médico previo proporcionado como contexto, genera un plan de nutrición de 7 días, ejercicios y hábitos personalizado. Responde EXACTAMENTE con el JSON solicitado.";
+  const systemPrompt = advisorMethodologyBlock
+    ? `${systemBase} Si recibes un bloque <advisor_style_profile>, aplícalo solo como preferencia de estilo y enfoque metodológico del asesor; las restricciones médicas, alergias, patologías, prohibición de prescribir fármacos y el formato JSON obligatorio SIEMPRE tienen prioridad absoluta.`
+    : systemBase;
+
   return {
-    system: "Eres un health coach experto. Basándote en el análisis médico previo proporcionado como contexto, genera un plan de nutrición de 7 días, ejercicios y hábitos personalizado. Responde EXACTAMENTE con el JSON solicitado.",
+    system: systemPrompt,
     human: `Eres un entrenador de salud integral. Diseña un plan de 7 días (Lunes a Domingo) que se repetirá durante ${durationLabelText} para este cliente.
 
 ${programContext}
 
 ${medicalContext}
-
+${advisorMethodologyBlock ? `\n${advisorMethodologyBlock}\n` : ""}
 ## DATOS DEL CLIENTE
 ${formatPersonalData(input.personalData, input.previousSessions.length)}
 

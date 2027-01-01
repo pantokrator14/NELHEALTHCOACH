@@ -20,6 +20,7 @@ import { uploadBufferToS3 } from '@/app/lib/s3';
 import { apiHandler } from '@/app/lib/apiHandler';
 import { logAuditEvent } from '@/app/lib/auditLogger';
 import { logger } from '@/app/lib/logger';
+import { validateAndSanitizeMethodology } from '@/app/lib/advisor-methodology';
 
 const NO_STORE_HEADERS = { 'Cache-Control': 'private, no-store' };
 const HEX_64_REGEX = /^[a-f0-9]{64}$/i;
@@ -133,6 +134,27 @@ async function postHandler(request: NextRequest) {
       bio: validBio,
       timezone: validTimezone,
     } = parsed.data;
+
+    // 2b. Validar preferencias metodológicas opcionales ANTES de consumir el enlace
+    const methValidation = validateAndSanitizeMethodology(body.methodologyPreferences);
+    if (!methValidation.ok) {
+      if (methValidation.blockedBySecurity) {
+        logAuditEvent({
+          eventType: 'PROMPT_INJECTION_DETECTED',
+          severity: 'warning',
+          message: `Preferencias metodológicas bloqueadas en invite/register: ${validEmail}`,
+          actorEmail: validEmail.toLowerCase().trim(),
+          ...reqCtx,
+          path: '/api/coaches/invite/register',
+          method: 'POST',
+          statusCode: 400,
+        });
+      }
+      return NextResponse.json(
+        { success: false, message: methValidation.message, code: 'VALIDATION' },
+        { status: 400, headers: NO_STORE_HEADERS }
+      );
+    }
 
     const emailLower = validEmail.toLowerCase().trim();
     const emailHash = hashEmail(emailLower);
@@ -249,6 +271,9 @@ async function postHandler(request: NextRequest) {
             ? contractVersion.trim().slice(0, 20)
             : '1.0',
           contractAcceptedAt: now,
+        }),
+        ...(methValidation.isCustom && {
+          methodologyPreferences: methValidation.value,
         }),
       });
     } catch (createErr) {

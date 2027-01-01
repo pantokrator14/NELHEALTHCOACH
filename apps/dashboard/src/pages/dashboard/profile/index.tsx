@@ -1,13 +1,18 @@
 import { useState, useEffect, useRef } from 'react';
 import Head from 'next/head';
 import Image from 'next/image';
-import { apiClient } from '@/lib/api';
+import { apiClient, type AdvisorMethodologyPreferences } from '@/lib/api';
 import { clearAuthToken } from '@/lib/authSession';
 import Layout from '@/components/dashboard/Layout';
 import PasswordInput from '@/components/PasswordInput';
+import AdvisorMethodologyStep from '@/components/AdvisorMethodologyStep';
 import { useRouter } from 'next/router';
+import { useTranslation } from 'react-i18next';
 import { useUserRole } from '@/lib/client-hooks';
 import { ProfilePageSkeleton } from '@/components/ui/SkeletonLoader';
+import { resolveTourLocale, TOUR_BUNDLES } from '@/lib/advisorTourContent';
+import { DEFAULT_METHODOLOGY_PREFS, METHODOLOGY_COPY } from '@/lib/methodologyContent';
+import { triggerAdvisorTour } from '@/components/dashboard/AdvisorSpotlightTour';
 
 interface CoachProfile {
   id: string;
@@ -23,6 +28,7 @@ interface CoachProfile {
   profilePhoto?: { url: string } | null;
   role: string;
   emailVerified: boolean;
+  methodologyPreferences?: AdvisorMethodologyPreferences;
   stripeConnect?: {
     hasAccount: boolean;
     onboardingComplete: boolean;
@@ -49,6 +55,10 @@ type AcctStep = 'idle' | 'verify-password' | 'options' | 'processing' | 'done' |
 
 export default function ProfilePage() {
   const router = useRouter();
+  const { t, i18n } = useTranslation();
+  const tourLocale = resolveTourLocale(i18n.language);
+  const tourUi = TOUR_BUNDLES[tourLocale].ui;
+  const methCopy = METHODOLOGY_COPY[tourLocale];
   const userRole = useUserRole();
   const [profile, setProfile] = useState<CoachProfile | null>(null);
   const [loading, setLoading] = useState(true);
@@ -60,6 +70,14 @@ export default function ProfilePage() {
   const [changingPass, setChangingPass] = useState(false);
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // Preferencias metodológicas IA
+  const [methodologyPrefs, setMethodologyPrefs] = useState<AdvisorMethodologyPreferences>({
+    ...DEFAULT_METHODOLOGY_PREFS,
+  });
+  const [savingMethodology, setSavingMethodology] = useState(false);
+  const [methodologyMsg, setMethodologyMsg] = useState('');
+  const [methodologyErr, setMethodologyErr] = useState(false);
 
   // Stripe Connect state
   const [connectingStripe, setConnectingStripe] = useState(false);
@@ -96,6 +114,12 @@ export default function ProfilePage() {
         });
         if (res.data.stripeConnect?.sessionPrice) {
           setSessionPriceInput(String(res.data.stripeConnect.sessionPrice / 100));
+        }
+        if (res.data.methodologyPreferences) {
+          setMethodologyPrefs({
+            ...DEFAULT_METHODOLOGY_PREFS,
+            ...res.data.methodologyPreferences,
+          });
         }
       }
     } catch {
@@ -215,6 +239,27 @@ export default function ProfilePage() {
     } finally {
       setUploadingPhoto(false);
       if (fileInputRef.current) fileInputRef.current.value = '';
+    }
+  };
+
+  const handleSaveMethodology = async () => {
+    setSavingMethodology(true);
+    setMethodologyMsg('');
+    setMethodologyErr(false);
+    try {
+      const res = await apiClient.updateProfile({ methodologyPreferences: methodologyPrefs });
+      if (res?.data?.methodologyPreferences) {
+        setMethodologyPrefs({
+          ...DEFAULT_METHODOLOGY_PREFS,
+          ...res.data.methodologyPreferences,
+        });
+      }
+      setMethodologyMsg(methCopy.savedMsg);
+    } catch (err: unknown) {
+      setMethodologyErr(true);
+      setMethodologyMsg(err instanceof Error ? err.message : methCopy.saveErrorMsg);
+    } finally {
+      setSavingMethodology(false);
     }
   };
 
@@ -346,22 +391,22 @@ export default function ProfilePage() {
     if (!accountInfo) return null;
 
     if (accountInfo.isSuspended) {
-      return <span className="px-3 py-1 rounded-full text-xs font-medium bg-amber-100 text-amber-700">Suspendida</span>;
+      return <span className="px-3 py-1 rounded-full text-xs font-medium bg-amber-100 text-amber-700">{t('profileStatus.suspended')}</span>;
     }
     if (accountInfo.accessType === 'complimentary' && accountInfo.complimentaryMembershipExpiresAt && new Date(accountInfo.complimentaryMembershipExpiresAt) > new Date()) {
-      return <span className="px-3 py-1 rounded-full text-xs font-medium bg-emerald-100 text-emerald-700">Membresía 1 año gratis</span>;
+      return <span className="px-3 py-1 rounded-full text-xs font-medium bg-emerald-100 text-emerald-700">{t('profileStatus.complimentaryYear')}</span>;
     }
     if (accountInfo.accessType === 'invited_trial') {
-      return <span className="px-3 py-1 rounded-full text-xs font-medium bg-emerald-100 text-emerald-700">Asesor de prueba</span>;
+      return <span className="px-3 py-1 rounded-full text-xs font-medium bg-emerald-100 text-emerald-700">{t('profileStatus.invitedTrial')}</span>;
     }
     if (accountInfo.trialStatus === 'active') {
-      return <span className="px-3 py-1 rounded-full text-xs font-medium bg-emerald-100 text-emerald-700">Prueba gratuita</span>;
+      return <span className="px-3 py-1 rounded-full text-xs font-medium bg-emerald-100 text-emerald-700">{t('profileStatus.freeTrial')}</span>;
     }
     if (accountInfo.subscriptionStatus === 'active') {
-      return <span className="px-3 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-700">Activa</span>;
+      return <span className="px-3 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-700">{t('profileStatus.active')}</span>;
     }
     if (accountInfo.trialStatus === 'expired') {
-      return <span className="px-3 py-1 rounded-full text-xs font-medium bg-red-100 text-red-700">Vencida</span>;
+      return <span className="px-3 py-1 rounded-full text-xs font-medium bg-red-100 text-red-700">{t('profileStatus.expired')}</span>;
     }
     return null;
   };
@@ -424,7 +469,7 @@ export default function ProfilePage() {
               <h3 className="text-xl font-semibold text-gray-800 break-words">{profile?.firstName} {profile?.lastName}</h3>
               <p className="text-blue-600 font-medium break-words">{profile?.email}</p>
               <span className={`inline-block mt-2 px-3 py-1 rounded-full text-xs font-medium ${profile?.role === 'admin' ? 'bg-purple-100 text-purple-700' : 'bg-blue-100 text-blue-700'}`}>
-                {profile?.role === 'admin' ? 'Administrador' : 'Coach'}
+                {profile?.role === 'admin' ? t('profileStatus.roleAdmin') : t('profileStatus.roleAdvisor')}
               </span>
             </div>
           </div>
@@ -438,7 +483,7 @@ export default function ProfilePage() {
         </div>
 
         {/* Información personal */}
-        <div className="bg-white rounded-xl shadow p-6 mb-6">
+        <div data-tour="profile-info" className="bg-white rounded-xl shadow p-6 mb-6">
           <h2 className="text-lg font-semibold text-blue-600 mb-4 flex items-center">
             <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
@@ -737,7 +782,7 @@ export default function ProfilePage() {
 
         {/* Configuración de pagos — Stripe Connect (solo coaches) */}
         {profile?.role !== 'admin' && (
-        <div className="bg-white rounded-xl shadow p-6 mb-6">
+        <div data-tour="profile-stripe" className="bg-white rounded-xl shadow p-6 mb-6">
           <h2 className="text-lg font-semibold text-emerald-600 mb-4 flex items-center">
             <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
@@ -931,6 +976,53 @@ export default function ProfilePage() {
               {changingPass ? 'Cambiando...' : 'Cambiar contraseña'}
             </button>
           </form>
+        </div>
+
+        {/* Preferencias metodológicas (100% opcional, editable en cualquier momento) */}
+        <AdvisorMethodologyStep
+          mode="profile"
+          value={methodologyPrefs}
+          onChange={setMethodologyPrefs}
+          onSave={handleSaveMethodology}
+          saving={savingMethodology}
+          statusMessage={methodologyMsg}
+          isErrorMessage={methodologyErr}
+        />
+
+        {/* Guía interactiva del panel (reactivación) */}
+        <div data-tour="profile-tour-section" className="bg-white rounded-xl shadow p-6 mb-6 border border-blue-100">
+          <h2 className="text-lg font-semibold text-blue-600 mb-2 flex items-center">
+            <svg className="w-5 h-5 mr-2 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+            </svg>
+            {tourUi.profileSectionTitle}
+          </h2>
+          <p className="text-sm text-gray-600 mb-4 leading-relaxed">
+            {tourUi.profileSectionDesc}
+          </p>
+          <div className="flex flex-col sm:flex-row gap-3">
+            <button
+              type="button"
+              onClick={() => triggerAdvisorTour('home')}
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition font-medium text-sm shadow-sm"
+            >
+              <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              {tourUi.profileStartHomeBtn}
+            </button>
+            <button
+              type="button"
+              onClick={() => triggerAdvisorTour('current')}
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-blue-50 text-blue-700 border border-blue-200 rounded-lg hover:bg-blue-100 transition font-medium text-sm"
+            >
+              <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              {tourUi.profileStartHereBtn}
+            </button>
+          </div>
         </div>
 
         {/* ─── GESTIÓN DE CUENTA (solo coaches) ─── */}
