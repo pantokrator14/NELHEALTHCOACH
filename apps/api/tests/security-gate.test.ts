@@ -557,6 +557,36 @@ async function main() {
       /validateAndSanitizeMethodology/.test(inviteRegisterRoute) &&
       !/dangerouslySetInnerHTML/.test(methodologyStepComp),
   );
+
+  // ═══ 16. Endpoints de Observabilidad M2M (OWASP Top 10:2025 / ASVS 5.0) ═══
+  section('16. Observabilidad M2M (/api/health y /api/admin/ops/summary)');
+  const healthRoute = fs.readFileSync(path.join(API_DIR, 'health/route.ts'), 'utf-8');
+  const opsSummaryRoute = fs.readFileSync(path.join(API_DIR, 'admin/ops/summary/route.ts'), 'utf-8');
+  const opsMonitorLib = fs.readFileSync(path.join(LIB_DIR, 'ops-monitor.ts'), 'utf-8');
+
+  check(
+    'health/route.ts verifica MongoDB real con ping() + timeout corto y loguea errores solo en servidor',
+    /connectToDatabase/.test(healthRoute) &&
+      /\.admin\(\)\.ping\(/.test(healthRoute) &&
+      /logger\.error/.test(healthRoute) &&
+      !/error\.message/.test(healthRoute),
+  );
+  check(
+    'ops-monitor.ts aplica auth M2M fail-closed (>= 32 chars -> 503), SHA-256 + timingSafeEqual, no-store y nosniff',
+    /OPS_TOKEN_MIN_LENGTH\s*=\s*32/.test(opsMonitorLib) &&
+      /Ops endpoint disabled/.test(opsMonitorLib) &&
+      /crypto\.timingSafeEqual/.test(opsMonitorLib) &&
+      /createHash\('sha256'\)/.test(opsMonitorLib) &&
+      /'Cache-Control':\s*'no-store'/.test(opsMonitorLib) &&
+      /'X-Content-Type-Options':\s*'nosniff'/.test(opsMonitorLib),
+  );
+  check(
+    'admin/ops/summary/route.ts usa AuditLog.aggregate solo con conteos ($group) y nunca proyecta campos PII',
+    /AuditLog\.aggregate/.test(opsSummaryRoute) &&
+      /OPS_MONITOR_TOKEN/.test(opsSummaryRoute) &&
+      /logger\.error\('AUDIT'/.test(opsSummaryRoute) &&
+      !/actorEmail|userAgent|visitorId|metadata/.test(opsSummaryRoute.replace(/\/\/.*$/gm, '')),
+  );
 }
 
 main()
